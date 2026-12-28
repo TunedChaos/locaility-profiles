@@ -7,7 +7,9 @@
     "deepseek/deepseek-v4.1-flash-1214*",
     "deepseek/deepseek-v4.1-flash-1017*",
     "deepseek/deepseek-v4.1-flash*",
-    "deepseek-v4.1-flash*"
+    "deepseek-v4.1-flash*",
+    "deepseek/deepseek-v4-flash*",
+    "deepseek-v4-flash*"
   ],
   "thinking_model": true,
   "policy": "fill_missing",
@@ -90,6 +92,22 @@
       "pricing": {
         "input_usd_per_1m": 0.05,
         "output_usd_per_1m": 0.24,
+        "cached_input_usd_per_1m": 0.018
+      }
+    },
+    "deepseek/deepseek-v4-flash*": {
+      "openrouter_id": "deepseek/deepseek-v4-flash",
+      "pricing": {
+        "input_usd_per_1m": 0.09,
+        "output_usd_per_1m": 0.18,
+        "cached_input_usd_per_1m": 0.018
+      }
+    },
+    "deepseek-v4-flash*": {
+      "openrouter_id": "deepseek/deepseek-v4-flash",
+      "pricing": {
+        "input_usd_per_1m": 0.09,
+        "output_usd_per_1m": 0.18,
         "cached_input_usd_per_1m": 0.018
       }
     }

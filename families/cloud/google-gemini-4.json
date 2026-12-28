@@ -4,6 +4,7 @@
   "kind": "cloud",
   "provider": "gemini",
   "match_patterns": [
+    "gemini-4-helium*",
     "gemini-4-hydrogen*",
     "gemini-4-neon*",
     "gemini-4-carbon*",
@@ -25,6 +26,22 @@
     "prefer_low_thinking_under_16k"
   ],
   "variants": {
+    "gemini-4-helium*": {
+      "defaults": {
+        "max_tokens": 8192,
+        "reasoning_effort": "low",
+        "temperature": 0.2
+      },
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
+        "quality": { "reasoning_effort": "medium", "max_tokens": 16384 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 1.50,
+        "output_usd_per_1m": 7.50,
+        "cached_input_usd_per_1m": 0.075
+      }
+    },
     "gemini-4-hydrogen*": {
       "openrouter_id": "google/gemini-4-hydrogen",
       "defaults": {

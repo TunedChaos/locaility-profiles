@@ -5,7 +5,11 @@
   "provider": "anthropic",
   "match_patterns": [
     "claude-haiku-5*",
+    "claude-sonnet-5-5*",
+    "claude-sonnet-5.5*",
     "claude-sonnet-5*",
+    "claude-opus-5-5*",
+    "claude-opus-5.5*",
     "claude-opus-5*",
     "claude-haiku*",
     "claude-sonnet*",
@@ -26,6 +30,9 @@
       "openrouter_id": "anthropic/claude-haiku-5.5",
       "thinking_model": false,
       "defaults": { "max_tokens": 4096, "temperature": 0.2 },
+      "by_task": {
+        "hard": { "max_tokens": 8192, "temperature": 0.2 }
+      },
       "pricing": {
         "input_usd_per_1m": 0.10,
         "output_usd_per_1m": 0.50,
@@ -46,10 +53,31 @@
       "openrouter_id": "anthropic/claude-haiku-5.5",
       "thinking_model": false,
       "defaults": { "max_tokens": 4096, "temperature": 0.2 },
+      "by_task": {
+        "hard": { "max_tokens": 8192, "temperature": 0.2 }
+      },
       "pricing": {
         "input_usd_per_1m": 0.10,
         "output_usd_per_1m": 0.50,
         "cached_input_usd_per_1m": 0.01
+      }
+    },
+    "claude-sonnet-5-5*": {
+      "openrouter_id": "anthropic/claude-sonnet-5.5",
+      "defaults": { "max_tokens": 8192, "reasoning_effort": "medium" },
+      "pricing": {
+        "input_usd_per_1m": 2.00,
+        "output_usd_per_1m": 10.00,
+        "cached_input_usd_per_1m": 0.10
+      }
+    },
+    "claude-sonnet-5.5*": {
+      "openrouter_id": "anthropic/claude-sonnet-5.5",
+      "defaults": { "max_tokens": 8192, "reasoning_effort": "medium" },
+      "pricing": {
+        "input_usd_per_1m": 2.00,
+        "output_usd_per_1m": 10.00,
+        "cached_input_usd_per_1m": 0.10
       }
     },
     "claude-sonnet-5*": {
@@ -78,6 +106,34 @@
         "output_usd_per_1m": 10.00,
         "cached_input_usd_per_1m": 0.10
       }
+    },
+    "claude-opus-5-5*": {
+      "openrouter_id": "anthropic/claude-opus-5.5",
+      "defaults": { "max_tokens": 12288, "reasoning_effort": "medium" },
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 8192 },
+        "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 4.00,
+        "output_usd_per_1m": 20.00,
+        "cached_input_usd_per_1m": 0.20
+      },
+      "quirks": ["high_cost_flagship"]
+    },
+    "claude-opus-5.5*": {
+      "openrouter_id": "anthropic/claude-opus-5.5",
+      "defaults": { "max_tokens": 12288, "reasoning_effort": "medium" },
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 8192 },
+        "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 4.00,
+        "output_usd_per_1m": 20.00,
+        "cached_input_usd_per_1m": 0.20
+      },
+      "quirks": ["high_cost_flagship"]
     },
     "claude-opus-5*": {
       "openrouter_id": "anthropic/claude-opus-5.6",
