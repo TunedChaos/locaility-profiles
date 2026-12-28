@@ -1,3 +1,4 @@
+# .github/workflows/validate-pr.yml
 name: Validate Model Profiles
 
 on:
@@ -9,22 +10,63 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
-      - name: Enforce zero-Python repository policy
+      - name: Enforce external fork PR path containment (families/** only)
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name != github.repository
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if find . -maxdepth 4 -not -path './.git/*' -name '*.py' | grep -q .; then
-            echo "Python files are forbidden in this repository."
+          set -euo pipefail
+          CHANGED="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"
+          if [ -z "$CHANGED" ]; then
+            echo "Empty diff in external pull request." >&2
             exit 1
           fi
+          while IFS= read -r path; do
+            [ -z "$path" ] && continue
+            if ! printf '%s\n' "$path" | grep -Eq '^families/(local|cloud)/[a-z0-9][a-z0-9._-]{2,63}\.json$'; then
+              echo "External fork PRs may only modify families/{local,cloud}/<slug>.json (rejected: $path)" >&2
+              exit 1
+            fi
+          done <<EOF
+          $CHANGED
+          EOF
+
+      - name: Enforce zero-Python repository policy
+        run: |
+          set -euo pipefail
+          if find . -maxdepth 5 -not -path './.git/*' -name '*.py' | grep -q .; then
+            echo "Python files are forbidden in this repository." >&2
+            exit 1
+          fi
+          for f in $(git ls-files); do
+            [ -f "$f" ] || continue
+            FIRST="$(head -n 1 "$f" 2>/dev/null || true)"
+            case "$FIRST" in
+              '#!'*python*)
+                echo "Python shebang forbidden in $f" >&2
+                exit 1
+                ;;
+            esac
+          done
 
       - name: Validate all family profiles (fail-closed)
         run: node scripts/validate-profiles.mjs

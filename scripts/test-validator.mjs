@@ -104,6 +104,36 @@ assertRejected('PII token sk-', (o) => {
 assertRejected('PII token ghp_', (o) => {
   o.match_patterns = ['ghp_abcd123456'];
 }, 'credential');
+assertRejected('PII token sk-ant-', (o) => {
+  o.match_patterns = ['sk-ant-api03-secret123'];
+}, 'credential');
+assertRejected('PII AWS access key id', (o) => {
+  o.match_patterns = ['AKIAIOSFODNN7EXAMPLE'];
+}, 'credential');
+assertRejected('PII token github_pat_', (o) => {
+  o.match_patterns = ['github_pat_11abcdef1234'];
+}, 'credential');
+assertRejected('PII token glpat-', (o) => {
+  o.match_patterns = ['glpat-abcdef1234'];
+}, 'credential');
+assertRejected('PII token xoxb-', (o) => {
+  o.match_patterns = ['xoxb-123456-abcdef'];
+}, 'credential');
+assertRejected('PII loopback IPv4', (o) => {
+  o.match_patterns = ['127.0.0.1'];
+}, 'private ipv4');
+assertRejected('PII link-local metadata IPv4', (o) => {
+  o.match_patterns = ['169.254.169.254'];
+}, 'private ipv4');
+assertRejected('path traversal .. in family slug', (o) => {
+  o.family = 'sample..local-7b';
+}, "'..'");
+assertRejected('path traversal .. in suite_version', (o) => {
+  o.evidence.suite_version = 'ab..v0.10';
+}, "'..'");
+assertRejected('oversized string over 512 bytes', (o) => {
+  o.evidence.suite_version = 'a'.repeat(513);
+}, '512');
 assertRejected('em-dash rejection', (o) => {
   o.evidence.suite_version = 'ab\u2014v1';
 }, 'em-dash');
