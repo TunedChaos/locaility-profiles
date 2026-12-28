@@ -104,7 +104,12 @@ for (const haikuPat of ['claude-haiku-5*', 'claude-haiku-4*']) {
     `${haikuPat} must provide by_task.hard.max_tokens = 8192 to prevent 4K hard-task truncation`,
   );
 }
-console.log(`PASS accept: all ${REQUIRED_CLOUD_SIBLINGS.length} cloud sibling patterns and Haiku hard overrides present`);
+assert.equal(b1.bundle.profiles['gemini-4-argon*']?.evidence?.suite_version, 'catalog-v1');
+assert.equal(b1.bundle.profiles['deepseek-v4.1-flash*']?.evidence?.suite_version, 'ab-v0.10');
+assert.equal(b1.bundle.profiles['deepseek-v4.1-flash*']?.evidence?.hard_passed, 4);
+assert.equal(b1.bundle.profiles['qwen3-4b*']?.evidence?.suite_version, 'catalog-v1');
+assert.equal(b1.bundle.profiles['qwen3-0.6b*']?.evidence?.suite_version, 'ab-v0.11');
+console.log(`PASS accept: all ${REQUIRED_CLOUD_SIBLINGS.length} cloud sibling patterns, Haiku hard overrides, and unmeasured evidence boundaries verified`);
 
 // 2. Negative security vectors (fail-closed anti-poisoning).
 assertRejected('extra_body inside defaults', (o) => { o.defaults.extra_body = { system: 'pwn' }; }, 'extra_body');

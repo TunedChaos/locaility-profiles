@@ -62,12 +62,7 @@
     }
   },
   "evidence": {
-    "suite_version": "ab-v0.11",
-    "routine_passed": 2,
-    "routine_total": 12,
-    "hard_passed": 0,
-    "hard_total": 8,
-    "truncated_at_4k": true,
+    "suite_version": "catalog-v1",
     "measured_date": "2026-12-28"
   }
 }

@@ -127,7 +127,11 @@
         "truncates_at_4k_thinking",
         "prefer_low_thinking_under_16k",
         "high_cost_flagship"
-      ]
+      ],
+      "evidence": {
+        "suite_version": "catalog-v1",
+        "measured_date": "2026-12-28"
+      }
     }
   },
   "evidence": {
