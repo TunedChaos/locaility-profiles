@@ -27,7 +27,8 @@ Pull requests fail CI automatically if any of the following rules are violated:
 - **Structured quirks only:** Use only allowlisted tokens in `"quirks"` and `"avoid_tasks"` (see `schema/family-profile.v1.schema.json`).
 - **Safe globs:** Each entry in `match_patterns` must have at least 4 non-wildcard characters, at most 2 `*` wildcards (no `**`), no `..`, and may not be a bare brand catch-all (`qwen*`, `gpt*`, `claude*`, `gemini*`, `llama*`, `gemma*`, `deepseek*`, `mistral*`).
 - **Bounded numbers:** `max_tokens` in `64..131072`, `max_tokens_floor_above` in `64..2048`, `temperature` in `0.0..2.0`, `top_p` in `0.05..1.0`, `max_rounds` in `1..10`, pricing in `0.0..500.0`.
-- **Zero PII or injection payloads:** Home directory paths, private IPs, API key prefixes, URLs, shell syntax, control or bidi characters, em/en-dashes, and prompt-injection markers are automatically rejected.
+- **Zero PII or injection payloads:** Strings over 512 bytes, home directory paths, private/loopback/link-local IPs, API key prefixes, URLs, shell syntax, control or bidi characters, em/en-dashes, and prompt-injection markers are automatically rejected.
+- **External fork path containment:** Pull requests from external forks may only add or update files matching `families/{local,cloud}/<family-slug>.json`; changes to `scripts/`, `schema/`, or `.github/` are rejected by CI.
 - **No Python:** Keep repository tooling strictly Node.js (`.mjs`), JSON, and POSIX shell.
 
 ## Running Checks Locally

@@ -1,3 +1,4 @@
+# .github/workflows/publish-bundle.yml
 name: Publish Verified Profile Bundle
 
 on:
@@ -7,48 +8,71 @@ on:
       - "families/**"
       - "schema/**"
       - "scripts/**"
+      - ".github/workflows/publish-bundle.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: publish-bundle
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
       - name: Validate profiles and run security tests
         run: |
+          set -euo pipefail
           node scripts/validate-profiles.mjs
           node scripts/test-validator.mjs
 
-      - name: Build deterministic bundle and verify SHA256SUMS
-        run: |
-          node scripts/build-bundle.mjs
-          (cd dist && sha256sum -c SHA256SUMS)
-
-      - name: Determine release tag
+      - name: Build deterministic bundle with monotonic release version
         id: meta
-        run: |
-          VER=$(node -e "const b = JSON.parse(require('fs').readFileSync('dist/profiles-v1.json','utf8')); console.log(b.bundle_version);")
-          echo "tag=v${VER}" >> "$GITHUB_OUTPUT"
-          echo "version=${VER}" >> "$GITHUB_OUTPUT"
-
-      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ steps.meta.outputs.tag }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/profiles-v1.json dist/SHA256SUMS --clobber
-          else
-            gh release create "$TAG" dist/profiles-v1.json dist/SHA256SUMS \
-              --title "LocAIlity Model Profiles ${TAG}" \
-              --notes "Deterministically compiled and fail-closed validated model profile bundle (${TAG}). Verify with \`sha256sum -c SHA256SUMS\`." \
-              --latest
+          set -euo pipefail
+          node scripts/build-bundle.mjs
+          BASE_VER="$(node -e "const b = JSON.parse(require('fs').readFileSync('dist/profiles-v1.json','utf8')); console.log(b.bundle_version);")"
+          CAND="$BASE_VER"
+          REV=0
+          while git rev-parse -q --verify "refs/tags/v${CAND}" >/dev/null 2>&1 || gh release view "v${CAND}" >/dev/null 2>&1; do
+            REV=$((REV + 1))
+            CAND="${BASE_VER}.${REV}"
+          done
+          if [ "$CAND" != "$BASE_VER" ]; then
+            node scripts/build-bundle.mjs --version "$CAND"
           fi
+          (cd dist && sha256sum -c SHA256SUMS)
+          echo "tag=v${CAND}" >> "$GITHUB_OUTPUT"
+          echo "version=${CAND}" >> "$GITHUB_OUTPUT"
+
+      - name: Attest SLSA build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "dist/*"
+
+      - name: Create immutable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" dist/profiles-v1.json dist/SHA256SUMS \
+            --target "$HEAD_SHA" \
+            --title "LocAIlity Model Profiles ${TAG}" \
+            --notes "Deterministically compiled, fail-closed validated, and SLSA build-provenance attested model profile bundle (${TAG}). Verify checksums with \`sha256sum -c SHA256SUMS\` and provenance with \`gh attestation verify profiles-v1.json --repo TunedChaos/locaility-profiles --signer-workflow TunedChaos/locaility-profiles/.github/workflows/publish-bundle.yml\`." \
+            --latest

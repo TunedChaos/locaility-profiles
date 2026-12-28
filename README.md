@@ -12,8 +12,8 @@ Each file under `families/local/` or `families/cloud/` defines safe default infe
   - `extra_body` is forbidden in this repository and rejected by LocAIlity's remote loader.
   - Arbitrary free-text `notes` are forbidden; profiles use allowlisted structured `quirks` tokens that LocAIlity renders into concise factual summaries locally.
   - `policy: "enforce"` is forbidden; remote entries may only specify `"fill_missing"` or `"clamp"`.
-  - Every file is validated against strict numeric ranges, glob specificity rules, PII scrub checks (home paths, private IPs, API tokens, em/en-dashes), and prompt-injection/control-character blocklists in both CI and LocAIlity's client loader.
-- **Human-reviewed releases:** Community pull requests are never auto-merged. On merge to `main`, GitHub Actions deterministically compiles `profiles-v1.json` and `SHA256SUMS` and publishes a signed GitHub Release.
+  - Every file is validated against strict numeric ranges, 512-byte string caps, glob specificity rules, PII scrub checks (home paths, private/loopback/link-local IPs, API tokens, em/en-dashes), and prompt-injection/control-character blocklists in both CI and LocAIlity's client loader.
+- **Human-reviewed, immutable, SLSA-attested releases:** Community pull requests are never auto-merged, require `CODEOWNERS` human approval, and external fork PRs are strictly confined to `families/{local,cloud}/*.json`. On merge to `main`, SHA-pinned GitHub Actions deterministically compile `profiles-v1.json` and `SHA256SUMS`, sign a GitHub OIDC SLSA v1 build-provenance attestation (`actions/attest-build-provenance`), and publish an immutable GitHub Release (`vYYYY.MM.DD` or `vYYYY.MM.DD.N`, never overwritten in place).
 - **Zero Python:** All validation, compilation, and pricing-drift scripts are zero-dependency Node.js ES modules (`.mjs`).
 
 ## Repository Layout
@@ -56,6 +56,20 @@ npm run validate
 npm test
 npm run build
 ```
+
+## Verifying Release Bundles
+
+Every published release includes `SHA256SUMS` and a GitHub OIDC SLSA v1 build-provenance attestation:
+
+```sh
+sha256sum -c SHA256SUMS
+gh attestation verify profiles-v1.json \
+  --repo TunedChaos/locaility-profiles \
+  --signer-workflow TunedChaos/locaility-profiles/.github/workflows/publish-bundle.yml \
+  --source-ref refs/heads/main \
+  --deny-self-hosted-runners
+```
+See [SECURITY.md](SECURITY.md) for the full threat model and vulnerability reporting instructions.
 
 ## License
 

@@ -1,3 +1,4 @@
+# .github/workflows/weekly-pricing-pr.yml
 name: Weekly Cloud Pricing Drift Check
 
 on:
@@ -9,13 +10,17 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: weekly-pricing-pr
+  cancel-in-progress: false
+
 jobs:
   pricing-drift:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -24,6 +29,7 @@ jobs:
 
       - name: Re-validate profiles if changed
         run: |
+          set -euo pipefail
           node scripts/validate-profiles.mjs
           node scripts/build-bundle.mjs --check
 
@@ -31,6 +37,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           if git diff --quiet -- families/cloud/; then
             echo "No pricing changes to propose."
             exit 0
@@ -42,7 +49,7 @@ jobs:
           git add families/cloud/
           git commit -m "chore(pricing): refresh cloud model rates from OpenRouter"
           git push -f origin "$BRANCH"
-          EXISTING=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          EXISTING="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
           if [ -n "$EXISTING" ]; then
             gh pr edit "$EXISTING" --body-file /tmp/pricing-summary.md
           else

@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { validateFamilyObject } from './validate-profiles.mjs';
 
 const OPENROUTER_MODELS_URL = 'https://openrouter.ai/api/v1/models';
+const FETCH_TIMEOUT_MS = 15_000;
+const MAX_PAYLOAD_BYTES = 10 * 1024 * 1024;
 
 function parsePerMillion(raw) {
   if (raw === undefined || raw === null || raw === '') return null;
@@ -47,11 +49,28 @@ function updatePricingBlock(target, livePricing, threshold, label, changes) {
 async function fetchLivePricing() {
   const res = await fetch(OPENROUTER_MODELS_URL, {
     headers: { 'User-Agent': 'locaility-profiles-pricing-check/1.0' },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (!res.ok) {
     throw new Error(`OpenRouter models API returned HTTP ${res.status}`);
   }
-  const body = await res.json();
+  const declared = Number(res.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > MAX_PAYLOAD_BYTES) {
+    throw new Error(`OpenRouter models payload too large (${declared} bytes > ${MAX_PAYLOAD_BYTES})`);
+  }
+  const chunks = [];
+  let totalBytes = 0;
+  if (res.body) {
+    for await (const chunk of res.body) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.byteLength;
+      if (totalBytes > MAX_PAYLOAD_BYTES) {
+        throw new Error(`OpenRouter models payload exceeded ${MAX_PAYLOAD_BYTES} bytes`);
+      }
+      chunks.push(buf);
+    }
+  }
+  const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
   if (!body || !Array.isArray(body.data)) {
     throw new Error('Unexpected OpenRouter models payload');
   }

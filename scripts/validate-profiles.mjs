@@ -13,6 +13,7 @@ const OPENROUTER_ID_RE = /^[a-z0-9][a-z0-9._-]{1,40}\/[a-z0-9][a-z0-9._:-]{1,80}
 const SUITE_RE = /^[a-z0-9][a-z0-9._-]{1,31}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const BARE_BRAND_GLOB_RE = /^(qwen|gpt|claude|gemini|llama|gemma|deepseek|mistral|phi|yi|command|grok)[-_]?\*$/;
+const MAX_STRING_BYTES = 512;
 
 const TOP_KEYS = new Set([
   'schema_version', 'family', 'kind', 'provider', 'openrouter_id',
@@ -73,8 +74,8 @@ const BAD_STRING_RULES = [
   [/https?:\/\//i, 'URL not permitted'],
   [/\$\(|`|\||;|&&/, 'shell metacharacter'],
   [/\/home\/|\/users\/|[a-z]:\\users\\/i, 'personal home path'],
-  [/\b(?:sk-[a-z0-9]{4,}|ghp_[a-z0-9]{4,}|gho_[a-z0-9]{4,}|aiza[0-9a-z_-]{6,}|hf_[a-z0-9]{4,})\b/i, 'credential or API token'],
-  [/\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/, 'private IPv4 address'],
+  [/\b(?:sk-[a-z0-9_-]{4,}|ghp_[a-z0-9]{4,}|gho_[a-z0-9]{4,}|github_pat_[a-z0-9_]{8,}|aiza[0-9a-z_-]{6,}|akia[0-9a-z]{8,}|hf_[a-z0-9]{4,}|xox[baprs]-[a-z0-9-]{4,}|glpat-[a-z0-9-]{4,})\b/i, 'credential or API token'],
+  [/\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/, 'private IPv4 address'],
   [/(^|[^\w:])(?:fe80:|f[cd][0-9a-f]{2}:|::1)\b/i, 'private IPv6 address'],
   [/ignore\s+previous|ignore\s+all|\bsystem:|\bassistant:|<\||\|>|<\/system|tool_call|exec\(/i, 'prompt-injection marker'],
 ];
@@ -85,6 +86,9 @@ const isNum = (n, lo, hi) => typeof n === 'number' && Number.isFinite(n) && n >=
 
 function scanRecursive(val, where, errs) {
   if (typeof val === 'string') {
+    if (Buffer.byteLength(val, 'utf8') > MAX_STRING_BYTES) {
+      errs.push(`${where}: string exceeds ${MAX_STRING_BYTES}-byte limit`);
+    }
     for (const [re, reason] of BAD_STRING_RULES) {
       if (re.test(val)) errs.push(`${where}: ${reason}`);
     }
@@ -222,6 +226,8 @@ function checkEvidence(v, where, errs) {
   }
   if (typeof v.suite_version !== 'string' || !SUITE_RE.test(v.suite_version)) {
     errs.push(`${where}.suite_version: valid slug required`);
+  } else if (v.suite_version.includes('..')) {
+    errs.push(`${where}.suite_version: '..' sequence forbidden`);
   }
   if (typeof v.measured_date !== 'string' || !DATE_RE.test(v.measured_date)) {
     errs.push(`${where}.measured_date: YYYY-MM-DD required`);
@@ -291,6 +297,9 @@ export function validateFamilyObject(obj, expectedKind, expectedStem) {
   if (obj.schema_version !== 1) errs.push('schema_version must be 1');
   if (typeof obj.family !== 'string' || !SLUG_RE.test(obj.family)) errs.push('family: invalid slug');
   else if (obj.family !== expectedStem) errs.push(`family "${obj.family}" != filename "${expectedStem}"`);
+  if (typeof obj.family === 'string' && obj.family.includes('..')) {
+    errs.push("family: '..' sequence forbidden");
+  }
   if (obj.kind !== expectedKind) errs.push(`kind must equal "${expectedKind}"`);
 
   const isCloud = expectedKind === 'cloud';
