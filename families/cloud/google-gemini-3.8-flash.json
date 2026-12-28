@@ -39,7 +39,7 @@
         "cached_input_usd_per_1m": 0.0825
       },
       "evidence": {
-        "suite_version": "ab-v0.10",
+        "suite_version": "ab-v0.11",
         "routine_passed": 12,
         "routine_total": 12,
         "hard_passed": 8,
@@ -54,6 +54,15 @@
         "input_usd_per_1m": 0.75,
         "output_usd_per_1m": 3.75,
         "cached_input_usd_per_1m": 0.075
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 8,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
       }
     },
     "gemini-3.6-flash*": {
@@ -62,6 +71,15 @@
         "input_usd_per_1m": 0.75,
         "output_usd_per_1m": 3.75,
         "cached_input_usd_per_1m": 0.075
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 7,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
       }
     },
     "gemini-3.5-flash-lite*": {
@@ -70,6 +88,15 @@
         "input_usd_per_1m": 0.30,
         "output_usd_per_1m": 2.50,
         "cached_input_usd_per_1m": 0.03
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 3,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
       }
     },
     "gemini-3.1-flash-lite*": {
@@ -78,11 +105,20 @@
         "input_usd_per_1m": 0.25,
         "output_usd_per_1m": 1.50,
         "cached_input_usd_per_1m": 0.025
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 5,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
       }
     }
   },
   "evidence": {
-    "suite_version": "ab-v0.10",
+    "suite_version": "ab-v0.11",
     "routine_passed": 12,
     "routine_total": 12,
     "hard_passed": 8,

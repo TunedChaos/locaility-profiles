@@ -32,10 +32,10 @@
     "security_audit"
   ],
   "evidence": {
-    "suite_version": "ab-v0.10",
-    "routine_passed": 11,
+    "suite_version": "ab-v0.11",
+    "routine_passed": 12,
     "routine_total": 12,
-    "hard_passed": 1,
+    "hard_passed": 7,
     "hard_total": 8,
     "truncated_at_4k": true,
     "measured_date": "2026-12-28"

@@ -28,14 +28,14 @@
   ],
   "hardware_brackets": {
     "gpu-24g": {
-      "median_tg_tok_s": 183.2,
+      "median_tg_tok_s": 204.6,
       "recommended_max_rounds": 4,
       "samples": 1
     }
   },
   "evidence": {
-    "suite_version": "ab-v0.10",
-    "routine_passed": 12,
+    "suite_version": "ab-v0.11",
+    "routine_passed": 11,
     "routine_total": 12,
     "hard_passed": 3,
     "hard_total": 8,
