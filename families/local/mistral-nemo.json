@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "family": "mistral-nemo",
+  "kind": "local",
+  "match_patterns": [
+    "mistral-nemo*",
+    "mistral-small*",
+    "devstral*"
+  ],
+  "thinking_model": false,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 4096,
+    "temperature": 0.15,
+    "top_p": 0.95,
+    "max_rounds": 4
+  },
+  "by_task": {
+    "triage": { "max_tokens": 1024, "temperature": 0.0 },
+    "extract": { "max_tokens": 1536, "temperature": 0.0 },
+    "code": { "max_tokens": 6144, "temperature": 0.1 }
+  },
+  "by_posture": {
+    "eco": { "max_tokens": 3072, "max_rounds": 3 },
+    "quality": { "max_tokens": 8192, "max_rounds": 5 }
+  },
+  "evidence": {
+    "suite_version": "catalog-v1",
+    "measured_date": "2026-12-28"
+  }
+}

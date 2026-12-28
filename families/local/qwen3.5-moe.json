@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "family": "qwen3.5-moe",
+  "kind": "local",
+  "match_patterns": [
+    "qwen4*",
+    "swift-qwen4*",
+    "qwen3.5-35b*",
+    "qwen3.5-a3b*"
+  ],
+  "thinking_model": true,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 8192,
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_rounds": 4
+  },
+  "bounds": {
+    "max_tokens_min": 8192,
+    "max_tokens_floor_above": 256
+  },
+  "by_task": {
+    "triage": { "max_tokens": 2048, "temperature": 0.1 },
+    "extract": { "max_tokens": 2048, "temperature": 0.0 },
+    "code": { "max_tokens": 8192, "temperature": 0.2 },
+    "review": { "max_tokens": 8192, "temperature": 0.1 },
+    "hard": { "max_tokens": 12288, "temperature": 0.2 }
+  },
+  "by_posture": {
+    "eco": { "max_tokens": 6144, "max_rounds": 3 },
+    "quality": { "max_tokens": 16384, "max_rounds": 5 }
+  },
+  "quirks": [
+    "truncates_at_4k_thinking",
+    "high_reasoning_token_ratio"
+  ],
+  "hardware_brackets": {
+    "gpu-24g": {
+      "median_tg_tok_s": 145.0,
+      "recommended_max_rounds": 4,
+      "samples": 2
+    }
+  },
+  "evidence": {
+    "suite_version": "ab-v0.10",
+    "routine_passed": 12,
+    "routine_total": 12,
+    "hard_passed": 5,
+    "hard_total": 8,
+    "truncated_at_4k": true,
+    "measured_date": "2026-12-28"
+  }
+}

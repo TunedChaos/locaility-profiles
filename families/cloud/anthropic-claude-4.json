@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "family": "anthropic-claude-4",
+  "kind": "cloud",
+  "provider": "anthropic",
+  "match_patterns": [
+    "claude-haiku-4*",
+    "claude-sonnet-4*",
+    "claude-opus-4*"
+  ],
+  "thinking_model": true,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 8192,
+    "reasoning_effort": "medium"
+  },
+  "by_posture": {
+    "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
+    "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+  },
+  "variants": {
+    "claude-haiku-4*": {
+      "openrouter_id": "anthropic/claude-haiku-4.5",
+      "thinking_model": false,
+      "defaults": { "max_tokens": 4096, "temperature": 0.2 },
+      "pricing": {
+        "input_usd_per_1m": 1.00,
+        "output_usd_per_1m": 5.00,
+        "cached_input_usd_per_1m": 0.10
+      }
+    },
+    "claude-sonnet-4*": {
+      "openrouter_id": "anthropic/claude-sonnet-4.6",
+      "pricing": {
+        "input_usd_per_1m": 3.00,
+        "output_usd_per_1m": 15.00,
+        "cached_input_usd_per_1m": 0.30
+      }
+    },
+    "claude-opus-4*": {
+      "openrouter_id": "anthropic/claude-opus-4.8",
+      "defaults": { "max_tokens": 12288, "reasoning_effort": "medium" },
+      "pricing": {
+        "input_usd_per_1m": 5.00,
+        "output_usd_per_1m": 25.00,
+        "cached_input_usd_per_1m": 0.50
+      },
+      "quirks": ["high_cost_flagship"]
+    }
+  },
+  "evidence": {
+    "suite_version": "catalog-v1",
+    "measured_date": "2026-12-28"
+  }
+}

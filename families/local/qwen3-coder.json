@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "family": "qwen3-coder",
+  "kind": "local",
+  "match_patterns": [
+    "qwen3-coder*"
+  ],
+  "thinking_model": false,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 4096,
+    "temperature": 0.1,
+    "top_p": 0.9,
+    "max_rounds": 4
+  },
+  "by_task": {
+    "triage": { "max_tokens": 1024, "temperature": 0.0 },
+    "extract": { "max_tokens": 1536, "temperature": 0.0 },
+    "code": { "max_tokens": 6144, "temperature": 0.1 },
+    "hard": { "max_tokens": 8192, "temperature": 0.1 }
+  },
+  "by_posture": {
+    "eco": { "max_tokens": 3072, "max_rounds": 3 },
+    "quality": { "max_tokens": 8192, "max_rounds": 5 }
+  },
+  "quirks": [
+    "fast_non_thinking_coder"
+  ],
+  "hardware_brackets": {
+    "gpu-24g": {
+      "median_tg_tok_s": 183.2,
+      "recommended_max_rounds": 4,
+      "samples": 1
+    }
+  },
+  "evidence": {
+    "suite_version": "ab-v0.10",
+    "routine_passed": 12,
+    "routine_total": 12,
+    "hard_passed": 3,
+    "hard_total": 8,
+    "truncated_at_4k": false,
+    "measured_date": "2026-12-28"
+  }
+}

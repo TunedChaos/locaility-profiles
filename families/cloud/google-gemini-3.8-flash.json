@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "family": "google-gemini-3.8-flash",
+  "kind": "cloud",
+  "provider": "gemini",
+  "match_patterns": [
+    "gemini-3.8-flash*",
+    "gemini-3.7-flash*",
+    "gemini-3.6-flash*"
+  ],
+  "thinking_model": true,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 8192,
+    "reasoning_effort": "low",
+    "temperature": 0.2,
+    "max_rounds": 2
+  },
+  "by_task": {
+    "triage": { "reasoning_effort": "minimal", "max_tokens": 2048 },
+    "hard": { "reasoning_effort": "low", "max_tokens": 12288 }
+  },
+  "by_posture": {
+    "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
+    "quality": { "reasoning_effort": "medium", "max_tokens": 16384 }
+  },
+  "quirks": [
+    "truncates_at_4k_thinking",
+    "prefer_low_thinking_under_16k"
+  ],
+  "variants": {
+    "gemini-3.8-flash*": {
+      "openrouter_id": "google/gemini-3.8-flash",
+      "pricing": {
+        "input_usd_per_1m": 0.825,
+        "output_usd_per_1m": 4.125,
+        "cached_input_usd_per_1m": 0.0825
+      },
+      "evidence": {
+        "suite_version": "ab-v0.10",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 8,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "gemini-3.7-flash*": {
+      "openrouter_id": "google/gemini-3.7-flash",
+      "pricing": {
+        "input_usd_per_1m": 0.75,
+        "output_usd_per_1m": 3.75,
+        "cached_input_usd_per_1m": 0.075
+      }
+    },
+    "gemini-3.6-flash*": {
+      "openrouter_id": "google/gemini-3.6-flash",
+      "pricing": {
+        "input_usd_per_1m": 0.75,
+        "output_usd_per_1m": 3.75,
+        "cached_input_usd_per_1m": 0.075
+      }
+    }
+  },
+  "evidence": {
+    "suite_version": "ab-v0.10",
+    "routine_passed": 12,
+    "routine_total": 12,
+    "hard_passed": 8,
+    "hard_total": 8,
+    "truncated_at_4k": true,
+    "measured_date": "2026-12-28"
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TunedChaos/locaility-profiles/main/schema/family-profile.v1.schema.json",
+  "title": "LocAIlity Model Family Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "family",
+    "kind",
+    "match_patterns",
+    "thinking_model",
+    "defaults",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["local", "cloud"]
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "anthropic",
+        "openai",
+        "gemini",
+        "openrouter",
+        "deepseek",
+        "mistral",
+        "xai",
+        "cohere",
+        "groq",
+        "together",
+        "fireworks",
+        "bedrock",
+        "vertex",
+        "azure",
+        "perplexity"
+      ]
+    },
+    "openrouter_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,40}/[a-z0-9][a-z0-9._:-]{1,80}$"
+    },
+    "match_patterns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._/*-]{3,80}$"
+      }
+    },
+    "thinking_model": {
+      "type": "boolean"
+    },
+    "policy": {
+      "type": "string",
+      "enum": ["fill_missing", "clamp"]
+    },
+    "defaults": {
+      "$ref": "#/$defs/paramValues"
+    },
+    "bounds": {
+      "$ref": "#/$defs/paramBounds"
+    },
+    "by_task": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "triage": { "$ref": "#/$defs/paramValues" },
+        "extract": { "$ref": "#/$defs/paramValues" },
+        "routine": { "$ref": "#/$defs/paramValues" },
+        "prose": { "$ref": "#/$defs/paramValues" },
+        "code": { "$ref": "#/$defs/paramValues" },
+        "review": { "$ref": "#/$defs/paramValues" },
+        "plan": { "$ref": "#/$defs/paramValues" },
+        "hard": { "$ref": "#/$defs/paramValues" },
+        "security_audit": { "$ref": "#/$defs/paramValues" }
+      }
+    },
+    "by_posture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eco": { "$ref": "#/$defs/paramValues" },
+        "balanced": { "$ref": "#/$defs/paramValues" },
+        "quality": { "$ref": "#/$defs/paramValues" }
+      }
+    },
+    "pricing": {
+      "$ref": "#/$defs/pricing"
+    },
+    "quirks": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "enum": [
+          "truncates_at_4k_thinking",
+          "prefer_low_thinking_under_16k",
+          "false_refusal_security_audit",
+          "slow_dense_retry_churn",
+          "fast_non_thinking_coder",
+          "small_triage_worker",
+          "high_reasoning_token_ratio",
+          "strict_line_length_drift",
+          "json_schema_drift",
+          "high_cost_flagship"
+        ]
+      }
+    },
+    "avoid_tasks": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "enum": [
+          "code",
+          "hard",
+          "security_audit",
+          "tool_calling",
+          "long_context",
+          "strict_json",
+          "multi_file_refactor",
+          "review",
+          "plan",
+          "prose"
+        ]
+      }
+    },
+    "hardware_brackets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gpu-48g+": { "$ref": "#/$defs/hardwareBracket" },
+        "gpu-24g": { "$ref": "#/$defs/hardwareBracket" },
+        "gpu-16g": { "$ref": "#/$defs/hardwareBracket" },
+        "gpu-12g": { "$ref": "#/$defs/hardwareBracket" },
+        "gpu-8g": { "$ref": "#/$defs/hardwareBracket" },
+        "unified-64g+": { "$ref": "#/$defs/hardwareBracket" },
+        "unified-32g": { "$ref": "#/$defs/hardwareBracket" },
+        "unified-16g": { "$ref": "#/$defs/hardwareBracket" },
+        "cpu-only": { "$ref": "#/$defs/hardwareBracket" }
+      }
+    },
+    "variants": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._/*-]{3,80}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/variantOverride"
+      }
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidence"
+    }
+  },
+  "$defs": {
+    "paramValues": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_tokens": { "type": "integer", "minimum": 64, "maximum": 131072 },
+        "temperature": { "type": "number", "minimum": 0.0, "maximum": 2.0 },
+        "top_p": { "type": "number", "minimum": 0.05, "maximum": 1.0 },
+        "reasoning_effort": {
+          "type": "string",
+          "enum": ["none", "minimal", "low", "medium", "high"]
+        },
+        "max_rounds": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "presence_penalty": { "type": "number", "minimum": -2.0, "maximum": 2.0 },
+        "frequency_penalty": { "type": "number", "minimum": -2.0, "maximum": 2.0 }
+      }
+    },
+    "paramBounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_tokens_min": { "type": "integer", "minimum": 64, "maximum": 131072 },
+        "max_tokens_max": { "type": "integer", "minimum": 64, "maximum": 131072 },
+        "max_tokens_floor_above": { "type": "integer", "minimum": 64, "maximum": 2048 },
+        "temperature_min": { "type": "number", "minimum": 0.0, "maximum": 2.0 },
+        "temperature_max": { "type": "number", "minimum": 0.0, "maximum": 2.0 },
+        "top_p_min": { "type": "number", "minimum": 0.05, "maximum": 1.0 },
+        "top_p_max": { "type": "number", "minimum": 0.05, "maximum": 1.0 }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input_usd_per_1m": { "type": "number", "minimum": 0.0, "maximum": 500.0 },
+        "output_usd_per_1m": { "type": "number", "minimum": 0.0, "maximum": 500.0 },
+        "cached_input_usd_per_1m": { "type": "number", "minimum": 0.0, "maximum": 500.0 }
+      }
+    },
+    "hardwareBracket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["median_tg_tok_s", "recommended_max_rounds", "samples"],
+      "properties": {
+        "median_tg_tok_s": { "type": "number", "minimum": 0.1, "maximum": 10000.0 },
+        "recommended_max_rounds": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "samples": { "type": "integer", "minimum": 1, "maximum": 100000 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suite_version", "measured_date"],
+      "properties": {
+        "suite_version": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,31}$"
+        },
+        "routine_passed": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "routine_total": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "hard_passed": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "hard_total": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "truncated_at_4k": { "type": "boolean" },
+        "measured_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    },
+    "variantOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "openrouter_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,40}/[a-z0-9][a-z0-9._:-]{1,80}$"
+        },
+        "thinking_model": { "type": "boolean" },
+        "policy": { "type": "string", "enum": ["fill_missing", "clamp"] },
+        "defaults": { "$ref": "#/$defs/paramValues" },
+        "bounds": { "$ref": "#/$defs/paramBounds" },
+        "by_task": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "triage": { "$ref": "#/$defs/paramValues" },
+            "extract": { "$ref": "#/$defs/paramValues" },
+            "routine": { "$ref": "#/$defs/paramValues" },
+            "prose": { "$ref": "#/$defs/paramValues" },
+            "code": { "$ref": "#/$defs/paramValues" },
+            "review": { "$ref": "#/$defs/paramValues" },
+            "plan": { "$ref": "#/$defs/paramValues" },
+            "hard": { "$ref": "#/$defs/paramValues" },
+            "security_audit": { "$ref": "#/$defs/paramValues" }
+          }
+        },
+        "by_posture": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eco": { "$ref": "#/$defs/paramValues" },
+            "balanced": { "$ref": "#/$defs/paramValues" },
+            "quality": { "$ref": "#/$defs/paramValues" }
+          }
+        },
+        "pricing": { "$ref": "#/$defs/pricing" },
+        "quirks": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "enum": [
+              "truncates_at_4k_thinking",
+              "prefer_low_thinking_under_16k",
+              "false_refusal_security_audit",
+              "slow_dense_retry_churn",
+              "fast_non_thinking_coder",
+              "small_triage_worker",
+              "high_reasoning_token_ratio",
+              "strict_line_length_drift",
+              "json_schema_drift",
+              "high_cost_flagship"
+            ]
+          }
+        },
+        "avoid_tasks": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "enum": [
+              "code",
+              "hard",
+              "security_audit",
+              "tool_calling",
+              "long_context",
+              "strict_json",
+              "multi_file_refactor",
+              "review",
+              "plan",
+              "prose"
+            ]
+          }
+        },
+        "hardware_brackets": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "gpu-48g+": { "$ref": "#/$defs/hardwareBracket" },
+            "gpu-24g": { "$ref": "#/$defs/hardwareBracket" },
+            "gpu-16g": { "$ref": "#/$defs/hardwareBracket" },
+            "gpu-12g": { "$ref": "#/$defs/hardwareBracket" },
+            "gpu-8g": { "$ref": "#/$defs/hardwareBracket" },
+            "unified-64g+": { "$ref": "#/$defs/hardwareBracket" },
+            "unified-32g": { "$ref": "#/$defs/hardwareBracket" },
+            "unified-16g": { "$ref": "#/$defs/hardwareBracket" },
+            "cpu-only": { "$ref": "#/$defs/hardwareBracket" }
+          }
+        },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    }
+  }
+}

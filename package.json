@@ -1,0 +1,18 @@
+{
+  "name": "locaility-profiles",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Community-maintained, fail-closed model parameter profiles for LocAIlity",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-profiles.mjs",
+    "build": "node scripts/build-bundle.mjs",
+    "build:check": "node scripts/build-bundle.mjs --check",
+    "test": "node scripts/test-validator.mjs",
+    "pricing:check": "node scripts/check-pricing-drift.mjs --dry-run"
+  },
+  "license": "CC0-1.0 AND MIT"
+}

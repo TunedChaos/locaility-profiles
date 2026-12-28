@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "family": "openai-gpt-5",
+  "kind": "cloud",
+  "provider": "openai",
+  "match_patterns": [
+    "gpt-5.6-luna*",
+    "gpt-5.6-terra*",
+    "gpt-5.6-sol*",
+    "gpt-5.4*",
+    "gpt-5.3-codex*"
+  ],
+  "thinking_model": true,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 8192,
+    "reasoning_effort": "medium"
+  },
+  "by_posture": {
+    "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
+    "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+  },
+  "variants": {
+    "gpt-5.6-luna*": {
+      "openrouter_id": "openai/gpt-5.6-luna",
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
+        "quality": { "reasoning_effort": "high", "max_tokens": 12288 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 0.20,
+        "output_usd_per_1m": 1.20,
+        "cached_input_usd_per_1m": 0.02
+      },
+      "evidence": {
+        "suite_version": "ab-v0.10",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 5,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "gpt-5.6-terra*": {
+      "openrouter_id": "openai/gpt-5.6-terra",
+      "pricing": {
+        "input_usd_per_1m": 2.00,
+        "output_usd_per_1m": 12.00,
+        "cached_input_usd_per_1m": 0.20
+      },
+      "evidence": {
+        "suite_version": "ab-v0.10",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 7,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "gpt-5.6-sol*": {
+      "openrouter_id": "openai/gpt-5.6-sol",
+      "defaults": { "max_tokens": 12288, "reasoning_effort": "medium" },
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 8192 },
+        "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 5.50,
+        "output_usd_per_1m": 33.00,
+        "cached_input_usd_per_1m": 0.55
+      },
+      "quirks": ["high_cost_flagship"],
+      "evidence": {
+        "suite_version": "ab-v0.10",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 8,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "gpt-5.4*": {
+      "openrouter_id": "openai/gpt-5.4",
+      "pricing": {
+        "input_usd_per_1m": 2.50,
+        "output_usd_per_1m": 15.00,
+        "cached_input_usd_per_1m": 0.25
+      }
+    },
+    "gpt-5.3-codex*": {
+      "openrouter_id": "openai/gpt-5.3-codex",
+      "pricing": {
+        "input_usd_per_1m": 1.75,
+        "output_usd_per_1m": 14.00,
+        "cached_input_usd_per_1m": 0.175
+      }
+    }
+  },
+  "evidence": {
+    "suite_version": "ab-v0.10",
+    "routine_passed": 12,
+    "routine_total": 12,
+    "hard_passed": 8,
+    "hard_total": 8,
+    "truncated_at_4k": false,
+    "measured_date": "2026-12-28"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "family": "anthropic-claude-5",
+  "kind": "cloud",
+  "provider": "anthropic",
+  "match_patterns": [
+    "claude-haiku-5*",
+    "claude-sonnet-5*",
+    "claude-opus-5*",
+    "claude-haiku*",
+    "claude-sonnet*",
+    "claude-opus*"
+  ],
+  "thinking_model": true,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 8192,
+    "reasoning_effort": "medium"
+  },
+  "by_posture": {
+    "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
+    "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+  },
+  "variants": {
+    "claude-haiku-5*": {
+      "openrouter_id": "anthropic/claude-haiku-5.5",
+      "thinking_model": false,
+      "defaults": { "max_tokens": 4096, "temperature": 0.2 },
+      "pricing": {
+        "input_usd_per_1m": 0.10,
+        "output_usd_per_1m": 0.50,
+        "cached_input_usd_per_1m": 0.01
+      },
+      "quirks": ["truncates_at_4k_thinking"],
+      "evidence": {
+        "suite_version": "ab-v0.10",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 4,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "claude-haiku*": {
+      "openrouter_id": "anthropic/claude-haiku-5.5",
+      "thinking_model": false,
+      "defaults": { "max_tokens": 4096, "temperature": 0.2 },
+      "pricing": {
+        "input_usd_per_1m": 0.10,
+        "output_usd_per_1m": 0.50,
+        "cached_input_usd_per_1m": 0.01
+      }
+    },
+    "claude-sonnet-5*": {
+      "openrouter_id": "anthropic/claude-sonnet-5.6",
+      "defaults": { "max_tokens": 8192, "reasoning_effort": "medium" },
+      "pricing": {
+        "input_usd_per_1m": 2.00,
+        "output_usd_per_1m": 10.00,
+        "cached_input_usd_per_1m": 0.10
+      },
+      "evidence": {
+        "suite_version": "ab-v0.10",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 8,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "claude-sonnet*": {
+      "openrouter_id": "anthropic/claude-sonnet-5.6",
+      "defaults": { "max_tokens": 8192, "reasoning_effort": "medium" },
+      "pricing": {
+        "input_usd_per_1m": 2.00,
+        "output_usd_per_1m": 10.00,
+        "cached_input_usd_per_1m": 0.10
+      }
+    },
+    "claude-opus-5*": {
+      "openrouter_id": "anthropic/claude-opus-5.6",
+      "defaults": { "max_tokens": 12288, "reasoning_effort": "medium" },
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 8192 },
+        "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 4.00,
+        "output_usd_per_1m": 20.00,
+        "cached_input_usd_per_1m": 0.20
+      },
+      "quirks": ["strict_line_length_drift", "high_cost_flagship"],
+      "evidence": {
+        "suite_version": "ab-v0.10",
+        "routine_passed": 11,
+        "routine_total": 12,
+        "hard_passed": 8,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "claude-opus*": {
+      "openrouter_id": "anthropic/claude-opus-5.6",
+      "defaults": { "max_tokens": 12288, "reasoning_effort": "medium" },
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 8192 },
+        "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 4.00,
+        "output_usd_per_1m": 20.00,
+        "cached_input_usd_per_1m": 0.20
+      },
+      "quirks": ["high_cost_flagship"]
+    }
+  },
+  "evidence": {
+    "suite_version": "ab-v0.10",
+    "routine_passed": 12,
+    "routine_total": 12,
+    "hard_passed": 8,
+    "hard_total": 8,
+    "truncated_at_4k": false,
+    "measured_date": "2026-12-28"
+  }
+}

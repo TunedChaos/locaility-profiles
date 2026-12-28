@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "family": "google-gemini-3.1-pro",
+  "kind": "cloud",
+  "provider": "gemini",
+  "openrouter_id": "google/gemini-3.1-pro-preview",
+  "match_patterns": [
+    "gemini-3.1-pro*"
+  ],
+  "thinking_model": true,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 12288,
+    "reasoning_effort": "low",
+    "temperature": 0.2
+  },
+  "by_posture": {
+    "eco": { "reasoning_effort": "low", "max_tokens": 8192 },
+    "quality": { "reasoning_effort": "medium", "max_tokens": 16384 }
+  },
+  "pricing": {
+    "input_usd_per_1m": 2.00,
+    "output_usd_per_1m": 12.00,
+    "cached_input_usd_per_1m": 0.20
+  },
+  "quirks": [
+    "truncates_at_4k_thinking",
+    "prefer_low_thinking_under_16k",
+    "false_refusal_security_audit"
+  ],
+  "avoid_tasks": [
+    "security_audit"
+  ],
+  "evidence": {
+    "suite_version": "ab-v0.10",
+    "routine_passed": 11,
+    "routine_total": 12,
+    "hard_passed": 1,
+    "hard_total": 8,
+    "truncated_at_4k": true,
+    "measured_date": "2026-12-28"
+  }
+}

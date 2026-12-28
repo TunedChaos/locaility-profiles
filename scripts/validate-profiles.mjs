@@ -1,0 +1,412 @@
+// scripts/validate-profiles.mjs
+// SPDX-License-Identifier: MIT
+// Fail-closed schema, anti-poisoning, glob-safety, and PII validator for
+// families/{cloud,local}/*.json in TunedChaos/locaility-profiles.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SLUG_RE = /^[a-z0-9][a-z0-9._-]{2,63}$/;
+const GLOB_RE = /^[a-z0-9][a-z0-9._/*-]{3,80}$/;
+const OPENROUTER_ID_RE = /^[a-z0-9][a-z0-9._-]{1,40}\/[a-z0-9][a-z0-9._:-]{1,80}$/;
+const SUITE_RE = /^[a-z0-9][a-z0-9._-]{1,31}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const BARE_BRAND_GLOB_RE = /^(qwen|gpt|claude|gemini|llama|gemma|deepseek|mistral|phi|yi|command|grok)[-_]?\*$/;
+
+const TOP_KEYS = new Set([
+  'schema_version', 'family', 'kind', 'provider', 'openrouter_id',
+  'match_patterns', 'thinking_model', 'policy', 'defaults', 'bounds',
+  'by_task', 'by_posture', 'pricing', 'quirks', 'avoid_tasks',
+  'hardware_brackets', 'variants', 'evidence',
+]);
+const VARIANT_KEYS = new Set([
+  'openrouter_id', 'thinking_model', 'policy', 'defaults', 'bounds',
+  'by_task', 'by_posture', 'pricing', 'quirks', 'avoid_tasks',
+  'hardware_brackets', 'evidence',
+]);
+const CLOUD_PROVIDERS = new Set([
+  'anthropic', 'openai', 'gemini', 'openrouter', 'deepseek', 'mistral',
+  'xai', 'cohere', 'groq', 'together', 'fireworks', 'bedrock', 'vertex',
+  'azure', 'perplexity',
+]);
+const EFFORTS = new Set(['none', 'minimal', 'low', 'medium', 'high']);
+const TASKS = new Set([
+  'triage', 'extract', 'routine', 'prose', 'code', 'review', 'plan', 'hard', 'security_audit',
+]);
+const POSTURES = new Set(['eco', 'balanced', 'quality']);
+const BRACKETS = new Set([
+  'gpu-48g+', 'gpu-24g', 'gpu-16g', 'gpu-12g', 'gpu-8g',
+  'unified-64g+', 'unified-32g', 'unified-16g', 'cpu-only',
+]);
+export const ALLOWED_QUIRKS = new Set([
+  'truncates_at_4k_thinking', 'prefer_low_thinking_under_16k',
+  'false_refusal_security_audit', 'slow_dense_retry_churn',
+  'fast_non_thinking_coder', 'small_triage_worker',
+  'high_reasoning_token_ratio', 'strict_line_length_drift',
+  'json_schema_drift', 'high_cost_flagship',
+]);
+export const ALLOWED_AVOID_TASKS = new Set([
+  'code', 'hard', 'security_audit', 'tool_calling', 'long_context',
+  'strict_json', 'multi_file_refactor', 'review', 'plan', 'prose',
+]);
+const PARAM_KEYS = new Set([
+  'max_tokens', 'temperature', 'top_p', 'reasoning_effort',
+  'max_rounds', 'presence_penalty', 'frequency_penalty',
+]);
+const BOUNDS_KEYS = new Set([
+  'max_tokens_min', 'max_tokens_max', 'max_tokens_floor_above',
+  'temperature_min', 'temperature_max', 'top_p_min', 'top_p_max',
+]);
+const PRICE_KEYS = new Set([
+  'input_usd_per_1m', 'output_usd_per_1m', 'cached_input_usd_per_1m',
+]);
+const EVIDENCE_KEYS = new Set([
+  'suite_version', 'routine_passed', 'routine_total',
+  'hard_passed', 'hard_total', 'truncated_at_4k', 'measured_date',
+]);
+
+const BAD_STRING_RULES = [
+  [/[\u0000-\u001f\u007f]/, 'ASCII control character'],
+  [/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/, 'bidi or zero-width spoof char'],
+  [/[\u2013\u2014]/, 'em-dash or en-dash'],
+  [/https?:\/\//i, 'URL not permitted'],
+  [/\$\(|`|\||;|&&/, 'shell metacharacter'],
+  [/\/home\/|\/users\/|[a-z]:\\users\\/i, 'personal home path'],
+  [/\b(?:sk-[a-z0-9]{4,}|ghp_[a-z0-9]{4,}|gho_[a-z0-9]{4,}|aiza[0-9a-z_-]{6,}|hf_[a-z0-9]{4,})\b/i, 'credential or API token'],
+  [/\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/, 'private IPv4 address'],
+  [/(^|[^\w:])(?:fe80:|f[cd][0-9a-f]{2}:|::1)\b/i, 'private IPv6 address'],
+  [/ignore\s+previous|ignore\s+all|\bsystem:|\bassistant:|<\||\|>|<\/system|tool_call|exec\(/i, 'prompt-injection marker'],
+];
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isInt = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+const isNum = (n, lo, hi) => typeof n === 'number' && Number.isFinite(n) && n >= lo && n <= hi;
+
+function scanRecursive(val, where, errs) {
+  if (typeof val === 'string') {
+    for (const [re, reason] of BAD_STRING_RULES) {
+      if (re.test(val)) errs.push(`${where}: ${reason}`);
+    }
+    return;
+  }
+  if (Array.isArray(val)) {
+    val.forEach((item, idx) => scanRecursive(item, `${where}[${idx}]`, errs));
+    return;
+  }
+  if (isObj(val)) {
+    for (const [k, v] of Object.entries(val)) {
+      if (k === 'extra_body' || k === 'notes') {
+        errs.push(`${where}.${k}: forbidden field "${k}" on remote profile`);
+      }
+      scanRecursive(k, `${where}.${k} (key)`, errs);
+      scanRecursive(v, `${where}.${k}`, errs);
+    }
+  }
+}
+
+export function validateGlobPattern(pat, where, errs) {
+  if (typeof pat !== 'string' || !GLOB_RE.test(pat)) {
+    errs.push(`${where}: invalid match pattern ${JSON.stringify(pat)}`);
+    return;
+  }
+  const stars = (pat.match(/\*/g) || []).length;
+  if (pat.includes('**')) errs.push(`${where}: '**' wildcard forbidden`);
+  if (stars > 2) errs.push(`${where}: at most 2 '*' wildcards allowed`);
+  if (pat.length - stars < 4) errs.push(`${where}: requires >= 4 non-wildcard chars`);
+  if (pat.includes('..')) errs.push(`${where}: '..' sequence forbidden`);
+  if (BARE_BRAND_GLOB_RE.test(pat)) errs.push(`${where}: bare brand catch-all glob forbidden`);
+}
+
+function checkParamValues(v, where, errs) {
+  if (!isObj(v)) {
+    errs.push(`${where}: expected object`);
+    return;
+  }
+  for (const [k, x] of Object.entries(v)) {
+    if (!PARAM_KEYS.has(k)) {
+      errs.push(`${where}.${k}: unknown parameter key`);
+      continue;
+    }
+    if (k === 'max_tokens' && !isInt(x, 64, 131072)) errs.push(`${where}.${k}: int 64..131072 required`);
+    else if (k === 'temperature' && !isNum(x, 0, 2)) errs.push(`${where}.${k}: number 0..2 required`);
+    else if (k === 'top_p' && !isNum(x, 0.05, 1)) errs.push(`${where}.${k}: number 0.05..1 required`);
+    else if (k === 'reasoning_effort' && (typeof x !== 'string' || !EFFORTS.has(x))) errs.push(`${where}.${k}: invalid reasoning_effort`);
+    else if (k === 'max_rounds' && !isInt(x, 1, 10)) errs.push(`${where}.${k}: int 1..10 required`);
+    else if ((k === 'presence_penalty' || k === 'frequency_penalty') && !isNum(x, -2, 2)) errs.push(`${where}.${k}: number -2..2 required`);
+  }
+}
+
+function checkBounds(v, where, errs) {
+  if (!isObj(v)) {
+    errs.push(`${where}: expected object`);
+    return;
+  }
+  for (const [k, x] of Object.entries(v)) {
+    if (!BOUNDS_KEYS.has(k)) {
+      errs.push(`${where}.${k}: unknown bounds key`);
+      continue;
+    }
+    if ((k === 'max_tokens_min' || k === 'max_tokens_max') && !isInt(x, 64, 131072)) errs.push(`${where}.${k}: int 64..131072 required`);
+    else if (k === 'max_tokens_floor_above' && !isInt(x, 64, 2048)) errs.push(`${where}.${k}: int 64..2048 required`);
+    else if ((k === 'temperature_min' || k === 'temperature_max') && !isNum(x, 0, 2)) errs.push(`${where}.${k}: number 0..2 required`);
+    else if ((k === 'top_p_min' || k === 'top_p_max') && !isNum(x, 0.05, 1)) errs.push(`${where}.${k}: number 0.05..1 required`);
+  }
+  if (Number.isInteger(v.max_tokens_min) && Number.isInteger(v.max_tokens_max) && v.max_tokens_min > v.max_tokens_max) {
+    errs.push(`${where}: max_tokens_min > max_tokens_max`);
+  }
+  if (typeof v.temperature_min === 'number' && typeof v.temperature_max === 'number' && v.temperature_min > v.temperature_max) {
+    errs.push(`${where}: temperature_min > temperature_max`);
+  }
+  if (typeof v.top_p_min === 'number' && typeof v.top_p_max === 'number' && v.top_p_min > v.top_p_max) {
+    errs.push(`${where}: top_p_min > top_p_max`);
+  }
+}
+
+function checkPricing(v, where, errs) {
+  if (!isObj(v)) {
+    errs.push(`${where}: expected object`);
+    return;
+  }
+  for (const [k, x] of Object.entries(v)) {
+    if (!PRICE_KEYS.has(k)) errs.push(`${where}.${k}: unknown pricing key`);
+    else if (!isNum(x, 0, 500)) errs.push(`${where}.${k}: number 0..500 required`);
+  }
+}
+
+function checkStringArrayEnum(v, where, allowlist, maxItems, errs) {
+  if (!Array.isArray(v) || v.length > maxItems) {
+    errs.push(`${where}: expected array (max ${maxItems} items)`);
+    return;
+  }
+  const seen = new Set();
+  for (const item of v) {
+    if (typeof item !== 'string' || !allowlist.has(item)) errs.push(`${where}: token ${JSON.stringify(item)} not allowlisted`);
+    else if (seen.has(item)) errs.push(`${where}: duplicate token "${item}"`);
+    seen.add(item);
+  }
+}
+
+function checkHardwareBrackets(v, where, errs) {
+  if (!isObj(v)) {
+    errs.push(`${where}: expected object`);
+    return;
+  }
+  for (const [bracket, entry] of Object.entries(v)) {
+    if (!BRACKETS.has(bracket)) {
+      errs.push(`${where}.${bracket}: unknown hardware bracket`);
+      continue;
+    }
+    if (!isObj(entry)) {
+      errs.push(`${where}.${bracket}: expected object`);
+      continue;
+    }
+    for (const k of Object.keys(entry)) {
+      if (!['median_tg_tok_s', 'recommended_max_rounds', 'samples'].includes(k)) {
+        errs.push(`${where}.${bracket}.${k}: unknown key`);
+      }
+    }
+    if (!isNum(entry.median_tg_tok_s, 0.1, 10000)) errs.push(`${where}.${bracket}.median_tg_tok_s: number 0.1..10000 required`);
+    if (!isInt(entry.recommended_max_rounds, 1, 10)) errs.push(`${where}.${bracket}.recommended_max_rounds: int 1..10 required`);
+    if (!isInt(entry.samples, 1, 100000)) errs.push(`${where}.${bracket}.samples: int 1..100000 required`);
+  }
+}
+
+function checkEvidence(v, where, errs) {
+  if (!isObj(v)) {
+    errs.push(`${where}: expected object`);
+    return;
+  }
+  for (const k of Object.keys(v)) {
+    if (!EVIDENCE_KEYS.has(k)) errs.push(`${where}.${k}: unknown evidence key`);
+  }
+  if (typeof v.suite_version !== 'string' || !SUITE_RE.test(v.suite_version)) {
+    errs.push(`${where}.suite_version: valid slug required`);
+  }
+  if (typeof v.measured_date !== 'string' || !DATE_RE.test(v.measured_date)) {
+    errs.push(`${where}.measured_date: YYYY-MM-DD required`);
+  }
+  for (const k of ['routine_passed', 'routine_total', 'hard_passed', 'hard_total']) {
+    if (k in v && !isInt(v[k], 0, 500)) errs.push(`${where}.${k}: int 0..500 required`);
+  }
+  if (Number.isInteger(v.routine_passed) && Number.isInteger(v.routine_total) && v.routine_passed > v.routine_total) {
+    errs.push(`${where}: routine_passed > routine_total`);
+  }
+  if (Number.isInteger(v.hard_passed) && Number.isInteger(v.hard_total) && v.hard_passed > v.hard_total) {
+    errs.push(`${where}: hard_passed > hard_total`);
+  }
+  if ('truncated_at_4k' in v && typeof v.truncated_at_4k !== 'boolean') {
+    errs.push(`${where}.truncated_at_4k: boolean required`);
+  }
+}
+
+function checkSharedSections(obj, where, isCloud, errs) {
+  if ('openrouter_id' in obj) {
+    if (!isCloud) errs.push(`${where}.openrouter_id: forbidden on local profile`);
+    else if (typeof obj.openrouter_id !== 'string' || !OPENROUTER_ID_RE.test(obj.openrouter_id)) {
+      errs.push(`${where}.openrouter_id: invalid provider/model id`);
+    }
+  }
+  if ('policy' in obj) {
+    if (obj.policy === 'enforce') errs.push(`${where}.policy: "enforce" forbidden on remote profiles`);
+    else if (obj.policy !== 'fill_missing' && obj.policy !== 'clamp') errs.push(`${where}.policy: must be fill_missing or clamp`);
+  }
+  if ('defaults' in obj) checkParamValues(obj.defaults, `${where}.defaults`, errs);
+  if ('bounds' in obj) checkBounds(obj.bounds, `${where}.bounds`, errs);
+  if ('by_task' in obj) {
+    if (!isObj(obj.by_task)) errs.push(`${where}.by_task: expected object`);
+    else for (const [k, x] of Object.entries(obj.by_task)) {
+      if (!TASKS.has(k)) errs.push(`${where}.by_task.${k}: unknown task`);
+      else checkParamValues(x, `${where}.by_task.${k}`, errs);
+    }
+  }
+  if ('by_posture' in obj) {
+    if (!isObj(obj.by_posture)) errs.push(`${where}.by_posture: expected object`);
+    else for (const [k, x] of Object.entries(obj.by_posture)) {
+      if (!POSTURES.has(k)) errs.push(`${where}.by_posture.${k}: unknown posture`);
+      else checkParamValues(x, `${where}.by_posture.${k}`, errs);
+    }
+  }
+  if ('pricing' in obj) {
+    if (!isCloud) errs.push(`${where}.pricing: forbidden on local profile`);
+    else checkPricing(obj.pricing, `${where}.pricing`, errs);
+  }
+  if ('quirks' in obj) checkStringArrayEnum(obj.quirks, `${where}.quirks`, ALLOWED_QUIRKS, 12, errs);
+  if ('avoid_tasks' in obj) checkStringArrayEnum(obj.avoid_tasks, `${where}.avoid_tasks`, ALLOWED_AVOID_TASKS, 10, errs);
+  if ('hardware_brackets' in obj) {
+    if (isCloud) errs.push(`${where}.hardware_brackets: only valid on local profiles`);
+    else checkHardwareBrackets(obj.hardware_brackets, `${where}.hardware_brackets`, errs);
+  }
+  if ('evidence' in obj) checkEvidence(obj.evidence, `${where}.evidence`, errs);
+}
+
+export function validateFamilyObject(obj, expectedKind, expectedStem) {
+  const errs = [];
+  if (!isObj(obj)) return [`${expectedStem}: root must be a JSON object`];
+  for (const k of Object.keys(obj)) {
+    if (!TOP_KEYS.has(k)) errs.push(`unknown top-level key "${k}"`);
+  }
+  scanRecursive(obj, expectedStem, errs);
+
+  if (obj.schema_version !== 1) errs.push('schema_version must be 1');
+  if (typeof obj.family !== 'string' || !SLUG_RE.test(obj.family)) errs.push('family: invalid slug');
+  else if (obj.family !== expectedStem) errs.push(`family "${obj.family}" != filename "${expectedStem}"`);
+  if (obj.kind !== expectedKind) errs.push(`kind must equal "${expectedKind}"`);
+
+  const isCloud = expectedKind === 'cloud';
+  if (isCloud) {
+    if (typeof obj.provider !== 'string' || !CLOUD_PROVIDERS.has(obj.provider)) {
+      errs.push('provider: required allowlisted cloud provider');
+    }
+  } else if ('provider' in obj) {
+    errs.push('provider: forbidden on local profile');
+  }
+
+  const patternSet = new Set();
+  if (!Array.isArray(obj.match_patterns) || obj.match_patterns.length === 0 || obj.match_patterns.length > 24) {
+    errs.push('match_patterns: non-empty array (1..24 items) required');
+  } else {
+    obj.match_patterns.forEach((pat, idx) => {
+      validateGlobPattern(pat, `match_patterns[${idx}]`, errs);
+      if (patternSet.has(pat)) errs.push(`match_patterns[${idx}]: duplicate pattern "${pat}"`);
+      patternSet.add(pat);
+    });
+  }
+
+  if (typeof obj.thinking_model !== 'boolean') errs.push('thinking_model: boolean required');
+  if (!('defaults' in obj)) errs.push('defaults: required');
+  if (!('evidence' in obj)) errs.push('evidence: required');
+  checkSharedSections(obj, expectedStem, isCloud, errs);
+
+  if ('variants' in obj) {
+    if (!isObj(obj.variants)) errs.push('variants: expected object');
+    else for (const [pat, ov] of Object.entries(obj.variants)) {
+      validateGlobPattern(pat, `variants.${pat}`, errs);
+      if (!patternSet.has(pat)) errs.push(`variants.${pat}: pattern must also be listed in match_patterns`);
+      if (!isObj(ov)) {
+        errs.push(`variants.${pat}: expected object`);
+        continue;
+      }
+      for (const vk of Object.keys(ov)) {
+        if (!VARIANT_KEYS.has(vk)) errs.push(`variants.${pat}.${vk}: unknown variant key`);
+      }
+      if ('thinking_model' in ov && typeof ov.thinking_model !== 'boolean') {
+        errs.push(`variants.${pat}.thinking_model: boolean required`);
+      }
+      checkSharedSections(ov, `variants.${pat}`, isCloud, errs);
+    }
+  }
+  return errs;
+}
+
+export function validateAllProfiles(rootDir) {
+  const results = [];
+  const seenFamilies = new Map();
+  const seenPatterns = new Map();
+
+  for (const kind of ['cloud', 'local']) {
+    const dir = path.join(rootDir, 'families', kind);
+    let files = [];
+    try {
+      files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+    } catch {
+      files = [];
+    }
+    for (const file of files) {
+      const stem = file.slice(0, -5);
+      const rel = `families/${kind}/${file}`;
+      let parsed = null;
+      let errors = [];
+      try {
+        const raw = fs.readFileSync(path.join(dir, file), 'utf8');
+        if (/[\u2013\u2014]/.test(raw)) errors.push('raw file contains em-dash or en-dash');
+        parsed = JSON.parse(raw);
+        errors.push(...validateFamilyObject(parsed, kind, stem));
+      } catch (err) {
+        errors.push(`parse error: ${err.message}`);
+      }
+      if (parsed && typeof parsed.family === 'string') {
+        if (seenFamilies.has(parsed.family)) {
+          errors.push(`duplicate family "${parsed.family}" already defined in ${seenFamilies.get(parsed.family)}`);
+        } else {
+          seenFamilies.set(parsed.family, rel);
+        }
+      }
+      if (parsed && Array.isArray(parsed.match_patterns)) {
+        for (const pat of parsed.match_patterns) {
+          if (typeof pat !== 'string') continue;
+          const norm = pat.toLowerCase();
+          if (seenPatterns.has(norm)) {
+            errors.push(`duplicate match_pattern "${pat}" already claimed by ${seenPatterns.get(norm)}`);
+          } else {
+            seenPatterns.set(norm, rel);
+          }
+        }
+      }
+      results.push({ kind, stem, rel, parsed, errors });
+    }
+  }
+  return results;
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const results = validateAllProfiles(root);
+  let failures = 0;
+  for (const r of results) {
+    if (r.errors.length === 0) {
+      console.log(`OK   ${r.rel}`);
+      continue;
+    }
+    failures += 1;
+    console.error(`FAIL ${r.rel}`);
+    for (const err of r.errors) console.error(`  - ${err}`);
+  }
+  if (results.length === 0) {
+    console.error('No profile files found under families/cloud or families/local.');
+    process.exit(1);
+  }
+  console.log(`\n${results.length - failures}/${results.length} family profiles valid.`);
+  process.exit(failures === 0 ? 0 : 1);
+}

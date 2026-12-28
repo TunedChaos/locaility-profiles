@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "family": "qwen3.5-dense-27b",
+  "kind": "local",
+  "match_patterns": [
+    "qwen",
+    "qwen3.5-27b*"
+  ],
+  "thinking_model": true,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 8192,
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "max_rounds": 2
+  },
+  "bounds": {
+    "max_tokens_min": 8192,
+    "max_tokens_floor_above": 256
+  },
+  "by_task": {
+    "triage": { "max_tokens": 2048, "temperature": 0.1 },
+    "hard": { "max_tokens": 12288, "max_rounds": 2 }
+  },
+  "by_posture": {
+    "eco": { "max_tokens": 6144, "max_rounds": 2 },
+    "quality": { "max_tokens": 12288, "max_rounds": 3 }
+  },
+  "quirks": [
+    "truncates_at_4k_thinking",
+    "slow_dense_retry_churn",
+    "high_reasoning_token_ratio"
+  ],
+  "hardware_brackets": {
+    "gpu-24g": {
+      "median_tg_tok_s": 44.3,
+      "recommended_max_rounds": 2,
+      "samples": 1
+    }
+  },
+  "evidence": {
+    "suite_version": "ab-v0.10",
+    "routine_passed": 12,
+    "routine_total": 12,
+    "hard_passed": 3,
+    "hard_total": 8,
+    "truncated_at_4k": true,
+    "measured_date": "2026-12-28"
+  }
+}

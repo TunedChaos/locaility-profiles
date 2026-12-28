@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "family": "deepseek-v4-pro",
+  "kind": "cloud",
+  "provider": "openrouter",
+  "openrouter_id": "deepseek/deepseek-v4-pro",
+  "match_patterns": [
+    "deepseek/deepseek-v4-pro*",
+    "deepseek-v4-pro*",
+    "deepseek-reasoner*"
+  ],
+  "thinking_model": true,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 12288,
+    "reasoning_effort": "medium",
+    "temperature": 0.1,
+    "max_rounds": 2
+  },
+  "bounds": {
+    "max_tokens_min": 8192,
+    "max_tokens_floor_above": 256
+  },
+  "by_posture": {
+    "eco": { "reasoning_effort": "low", "max_tokens": 8192 },
+    "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+  },
+  "pricing": {
+    "input_usd_per_1m": 0.89,
+    "output_usd_per_1m": 1.5069,
+    "cached_input_usd_per_1m": 0.20
+  },
+  "quirks": [
+    "truncates_at_4k_thinking"
+  ],
+  "evidence": {
+    "suite_version": "catalog-v1",
+    "measured_date": "2026-12-28"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "family": "qwen3.5-small",
+  "kind": "local",
+  "match_patterns": [
+    "qwen-small*",
+    "qwen3.5-4b*",
+    "qwen3-4b*",
+    "qwen3-0.6b*"
+  ],
+  "thinking_model": false,
+  "policy": "fill_missing",
+  "defaults": {
+    "max_tokens": 2048,
+    "temperature": 0.1,
+    "max_rounds": 3
+  },
+  "by_task": {
+    "triage": { "max_tokens": 1024, "temperature": 0.0 },
+    "extract": { "max_tokens": 1024, "temperature": 0.0 }
+  },
+  "quirks": [
+    "small_triage_worker"
+  ],
+  "variants": {
+    "qwen3-0.6b*": {
+      "thinking_model": true,
+      "defaults": {
+        "max_tokens": 2048,
+        "temperature": 0.2,
+        "max_rounds": 2
+      },
+      "quirks": [
+        "small_triage_worker",
+        "high_reasoning_token_ratio"
+      ],
+      "avoid_tasks": [
+        "code",
+        "hard"
+      ],
+      "hardware_brackets": {
+        "gpu-8g": {
+          "median_tg_tok_s": 200.3,
+          "recommended_max_rounds": 2,
+          "samples": 1
+        }
+      },
+      "evidence": {
+        "suite_version": "ab-v0.10",
+        "routine_passed": 2,
+        "routine_total": 12,
+        "hard_passed": 1,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
+      }
+    }
+  },
+  "evidence": {
+    "suite_version": "ab-v0.10",
+    "routine_passed": 2,
+    "routine_total": 12,
+    "hard_passed": 1,
+    "hard_total": 8,
+    "truncated_at_4k": true,
+    "measured_date": "2026-12-28"
+  }
+}

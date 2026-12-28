@@ -1,0 +1,36 @@
+name: Validate Model Profiles
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enforce zero-Python repository policy
+        run: |
+          if find . -maxdepth 4 -not -path './.git/*' -name '*.py' | grep -q .; then
+            echo "Python files are forbidden in this repository."
+            exit 1
+          fi
+
+      - name: Validate all family profiles (fail-closed)
+        run: node scripts/validate-profiles.mjs
+
+      - name: Run negative anti-poisoning security tests
+        run: node scripts/test-validator.mjs
+
+      - name: Verify deterministic bundle compilation
+        run: node scripts/build-bundle.mjs --check
