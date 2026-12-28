@@ -10,10 +10,15 @@ import { fileURLToPath } from 'node:url';
 const SLUG_RE = /^[a-z0-9][a-z0-9._-]{2,63}$/;
 const GLOB_RE = /^[a-z0-9][a-z0-9._/*-]{3,80}$/;
 const OPENROUTER_ID_RE = /^[a-z0-9][a-z0-9._-]{1,40}\/[a-z0-9][a-z0-9._:-]{1,80}$/;
-const SUITE_RE = /^[a-z0-9][a-z0-9._-]{1,31}$/;
+const SUITE_RE = /^[a-z0-9][a-z0-9._-]{2,31}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const BARE_BRAND_GLOB_RE = /^(qwen|gpt|claude|gemini|llama|gemma|deepseek|mistral|phi|yi|command|grok)[-_]?\*$/;
+const FORK_ALLOWED_PATH_RE = /^families\/(local|cloud)\/[a-z0-9][a-z0-9._-]{2,63}\.json$/;
 const MAX_STRING_BYTES = 512;
+const TOKEN_PREFIXES = [
+  'sk-', 'ghp_', 'gho_', 'github_pat_', 'aiza', 'hf_', 'akia',
+  'xoxb-', 'xoxp-', 'xoxa-', 'xoxr-', 'xoxs-', 'glpat-',
+];
 
 const TOP_KEYS = new Set([
   'schema_version', 'family', 'kind', 'provider', 'openrouter_id',
@@ -74,11 +79,65 @@ const BAD_STRING_RULES = [
   [/https?:\/\//i, 'URL not permitted'],
   [/\$\(|`|\||;|&&/, 'shell metacharacter'],
   [/\/home\/|\/users\/|[a-z]:\\users\\/i, 'personal home path'],
-  [/\b(?:sk-[a-z0-9_-]{4,}|ghp_[a-z0-9]{4,}|gho_[a-z0-9]{4,}|github_pat_[a-z0-9_]{8,}|aiza[0-9a-z_-]{6,}|akia[0-9a-z]{8,}|hf_[a-z0-9]{4,}|xox[baprs]-[a-z0-9-]{4,}|glpat-[a-z0-9-]{4,})\b/i, 'credential or API token'],
-  [/\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/, 'private IPv4 address'],
-  [/(^|[^\w:])(?:fe80:|f[cd][0-9a-f]{2}:|::1)\b/i, 'private IPv6 address'],
   [/ignore\s+previous|ignore\s+all|\bsystem:|\bassistant:|<\||\|>|<\/system|tool_call|exec\(/i, 'prompt-injection marker'],
 ];
+
+const isAsciiAlnum = (ch) => (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9');
+const isTokenTailChar = (ch) => isAsciiAlnum(ch) || ch === '_' || ch === '-';
+
+function containsTokenPrefix(lower) {
+  for (const prefix of TOKEN_PREFIXES) {
+    let idx = 0;
+    while (idx <= lower.length) {
+      const pos = lower.indexOf(prefix, idx);
+      if (pos === -1) break;
+      const boundaryOk = pos === 0 || !isAsciiAlnum(lower[pos - 1]);
+      const tailStart = pos + prefix.length;
+      const tail = lower.slice(tailStart, tailStart + 4);
+      const tailOk = tail.length === 4 && [...tail].every(isTokenTailChar);
+      if (boundaryOk && tailOk) return true;
+      idx = pos + prefix.length;
+    }
+  }
+  return false;
+}
+
+function isPrivateIpv4Token(cand) {
+  const parts = cand.split('.');
+  if (parts.length !== 4) return false;
+  const oct = [];
+  for (const p of parts) {
+    if (p.length === 0 || p.length > 3 || !/^\d+$/.test(p)) return false;
+    const v = Number(p);
+    if (v > 255) return false;
+    oct.push(v);
+  }
+  return (
+    oct[0] === 10 ||
+    (oct[0] === 192 && oct[1] === 168) ||
+    (oct[0] === 172 && oct[1] >= 16 && oct[1] <= 31) ||
+    oct[0] === 127 ||
+    (oct[0] === 169 && oct[1] === 254)
+  );
+}
+
+function containsPrivateIpv4(lower) {
+  const runs = lower.match(/[0-9.]+/g) || [];
+  return runs.some(isPrivateIpv4Token);
+}
+
+function containsPrivateIpv6(lower) {
+  for (const tok of lower.split(/[^0-9a-f:]+/)) {
+    if (
+      tok.startsWith('fe80:') ||
+      tok === '::1' ||
+      (tok.length >= 5 && (tok.startsWith('fc') || tok.startsWith('fd')) && tok[4] === ':')
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isInt = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
@@ -92,6 +151,10 @@ function scanRecursive(val, where, errs) {
     for (const [re, reason] of BAD_STRING_RULES) {
       if (re.test(val)) errs.push(`${where}: ${reason}`);
     }
+    const lower = val.toLowerCase();
+    if (containsTokenPrefix(lower)) errs.push(`${where}: credential or API token`);
+    if (containsPrivateIpv4(lower)) errs.push(`${where}: private IPv4 address`);
+    if (containsPrivateIpv6(lower)) errs.push(`${where}: private IPv6 address`);
     return;
   }
   if (Array.isArray(val)) {
@@ -251,6 +314,8 @@ function checkSharedSections(obj, where, isCloud, errs) {
     if (!isCloud) errs.push(`${where}.openrouter_id: forbidden on local profile`);
     else if (typeof obj.openrouter_id !== 'string' || !OPENROUTER_ID_RE.test(obj.openrouter_id)) {
       errs.push(`${where}.openrouter_id: invalid provider/model id`);
+    } else if (obj.openrouter_id.includes('..')) {
+      errs.push(`${where}.openrouter_id: '..' sequence forbidden`);
     }
   }
   if ('policy' in obj) {
@@ -398,9 +463,54 @@ export function validateAllProfiles(rootDir) {
   return results;
 }
 
+export function validateExternalForkDiff(diffNameStatusText, isRegularNonSymlinkFn) {
+  const errs = [];
+  const lines = String(diffNameStatusText || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length === 0) {
+    return ['Empty diff in external pull request.'];
+  }
+  for (const line of lines) {
+    const parts = line.split('\t');
+    const status = parts[0] || '';
+    const relPath = parts[1] || '';
+    if ((status !== 'A' && status !== 'M') || parts.length !== 2) {
+      errs.push(`External fork PRs may only add (A) or modify (M) files (rejected status "${status}" on "${relPath}")`);
+      continue;
+    }
+    if (!FORK_ALLOWED_PATH_RE.test(relPath) || relPath.includes('..')) {
+      errs.push(`External fork PRs may only touch families/{local,cloud}/<slug>.json (rejected: ${relPath})`);
+      continue;
+    }
+    if (!isRegularNonSymlinkFn(relPath)) {
+      errs.push(`External fork PR target "${relPath}" must be a regular non-symlink file`);
+    }
+  }
+  return errs;
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  if (process.argv.includes('--check-fork-diff')) {
+    const diffText = fs.readFileSync(0, 'utf8');
+    const errs = validateExternalForkDiff(diffText, (rel) => {
+      try {
+        const st = fs.lstatSync(path.join(root, rel));
+        return st.isFile() && !st.isSymbolicLink();
+      } catch {
+        return false;
+      }
+    });
+    if (errs.length > 0) {
+      for (const e of errs) console.error(e);
+      process.exit(1);
+    }
+    console.log('External fork PR diff containment check OK.');
+    process.exit(0);
+  }
   const results = validateAllProfiles(root);
   let failures = 0;
   for (const r of results) {

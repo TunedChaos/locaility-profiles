@@ -6,7 +6,11 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateAllProfiles, validateFamilyObject } from './validate-profiles.mjs';
+import {
+  validateAllProfiles,
+  validateExternalForkDiff,
+  validateFamilyObject,
+} from './validate-profiles.mjs';
 import { compileBundle } from './build-bundle.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -134,6 +138,69 @@ assertRejected('path traversal .. in suite_version', (o) => {
 assertRejected('oversized string over 512 bytes', (o) => {
   o.evidence.suite_version = 'a'.repeat(513);
 }, '512');
+assertRejected('short 4-char tail token github_pat_xxxx', (o) => {
+  o.evidence.suite_version = 'github_pat_xxxx';
+}, 'credential');
+assertRejected('underscore-prefixed sk-ant- token', (o) => {
+  o.evidence.suite_version = 'foo_sk-ant-api03-xxxx';
+}, 'credential');
+assertRejected('underscore-prefixed AWS AKIA key', (o) => {
+  o.evidence.suite_version = 'foo_AKIAIOSFODNN7EXAMPLE';
+}, 'credential');
+assertRejected('underscore-prefixed loopback IPv4', (o) => {
+  o.evidence.suite_version = 'foo_127.0.0.1';
+}, 'private ipv4');
+assertRejected('underscore-prefixed metadata IPv4', (o) => {
+  o.evidence.suite_version = 'foo_169.254.169.254';
+}, 'private ipv4');
+assertRejected('underscore-prefixed link-local IPv6', (o) => {
+  o.match_patterns = ['foo_fe80:1234'];
+}, 'ipv6');
+assertRejected('2-char suite_version rejected for Rust parity', (o) => {
+  o.evidence.suite_version = 'v1';
+}, 'suite_version');
+{
+  const cloudDotDot = {
+    schema_version: 1,
+    family: 'sample-cloud-5',
+    kind: 'cloud',
+    provider: 'openai',
+    openrouter_id: 'openai/gpt..5',
+    match_patterns: ['sample-cloud-5*'],
+    thinking_model: false,
+    defaults: { max_tokens: 4096 },
+    evidence: { suite_version: 'ab-v0.10', measured_date: '2026-12-28' },
+  };
+  const errs = validateFamilyObject(cloudDotDot, 'cloud', 'sample-cloud-5');
+  assert.ok(
+    errs.some((e) => e.includes("'..'")),
+    `Expected openrouter_id '..' rejection, got: ${errs.join('; ')}`,
+  );
+  console.log('PASS reject: openrouter_id .. traversal');
+}
+
+// 3. External fork PR diff-status and symlink containment tests.
+assert.deepEqual(
+  validateExternalForkDiff('A\tfamilies/local/solar-pro-22b.json\nM\tfamilies/cloud/openai-gpt-5.json\n', () => true),
+  [],
+);
+assert.ok(
+  validateExternalForkDiff('D\tfamilies/cloud/anthropic-claude-4.json\n', () => true).length > 0,
+  'External fork PR deleting a family profile must be rejected',
+);
+assert.ok(
+  validateExternalForkDiff('R100\tfamilies/local/a.json\tfamilies/local/b.json\n', () => true).length > 0,
+  'External fork PR renaming a family profile must be rejected',
+);
+assert.ok(
+  validateExternalForkDiff('M\t.github/workflows/validate-pr.yml\n', () => true).length > 0,
+  'External fork PR modifying workflow must be rejected',
+);
+assert.ok(
+  validateExternalForkDiff('A\tfamilies/local/symlink-fam.json\n', () => false).length > 0,
+  'External fork PR adding a symlink or non-regular file must be rejected',
+);
+console.log('PASS reject/accept: external fork PR diff-status and symlink containment');
 assertRejected('em-dash rejection', (o) => {
   o.evidence.suite_version = 'ab\u2014v1';
 }, 'em-dash');
