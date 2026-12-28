@@ -23,18 +23,43 @@
       "openrouter_id": "anthropic/claude-haiku-4.5",
       "thinking_model": false,
       "defaults": { "max_tokens": 4096, "temperature": 0.2 },
+      "by_task": {
+        "hard": { "max_tokens": 8192, "temperature": 0.2 }
+      },
       "pricing": {
         "input_usd_per_1m": 1.00,
         "output_usd_per_1m": 5.00,
         "cached_input_usd_per_1m": 0.10
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 3,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
       }
     },
     "claude-sonnet-4*": {
       "openrouter_id": "anthropic/claude-sonnet-4.6",
+      "by_task": {
+        "hard": { "max_tokens": 12288, "reasoning_effort": "medium" }
+      },
       "pricing": {
         "input_usd_per_1m": 3.00,
         "output_usd_per_1m": 15.00,
         "cached_input_usd_per_1m": 0.30
+      },
+      "quirks": ["high_reasoning_token_ratio"],
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 5,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
       }
     },
     "claude-opus-4*": {
@@ -45,11 +70,25 @@
         "output_usd_per_1m": 25.00,
         "cached_input_usd_per_1m": 0.50
       },
-      "quirks": ["high_cost_flagship"]
+      "quirks": ["high_cost_flagship"],
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 7,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
+      }
     }
   },
   "evidence": {
-    "suite_version": "catalog-v1",
+    "suite_version": "ab-v0.11",
+    "routine_passed": 12,
+    "routine_total": 12,
+    "hard_passed": 7,
+    "hard_total": 8,
+    "truncated_at_4k": false,
     "measured_date": "2026-12-28"
   }
 }

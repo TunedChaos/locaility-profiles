@@ -7,7 +7,9 @@
     "deepseek/deepseek-v4.1-flash-1214*",
     "deepseek/deepseek-v4.1-flash-1017*",
     "deepseek/deepseek-v4.1-flash*",
-    "deepseek-v4.1-flash*"
+    "deepseek-v4.1-flash*",
+    "deepseek/deepseek-v4-flash*",
+    "deepseek-v4-flash*"
   ],
   "thinking_model": true,
   "policy": "fill_missing",
@@ -42,10 +44,10 @@
         "cached_input_usd_per_1m": 0.018
       },
       "evidence": {
-        "suite_version": "ab-v0.10",
+        "suite_version": "ab-v0.11",
         "routine_passed": 12,
         "routine_total": 12,
-        "hard_passed": 4,
+        "hard_passed": 7,
         "hard_total": 8,
         "truncated_at_4k": true,
         "measured_date": "2026-12-28"
@@ -91,14 +93,57 @@
         "input_usd_per_1m": 0.05,
         "output_usd_per_1m": 0.24,
         "cached_input_usd_per_1m": 0.018
+      },
+      "evidence": {
+        "suite_version": "ab-v0.10",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 4,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "deepseek/deepseek-v4-flash*": {
+      "openrouter_id": "deepseek/deepseek-v4-flash",
+      "pricing": {
+        "input_usd_per_1m": 0.09,
+        "output_usd_per_1m": 0.18,
+        "cached_input_usd_per_1m": 0.018
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 10,
+        "routine_total": 12,
+        "hard_passed": 4,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "deepseek-v4-flash*": {
+      "openrouter_id": "deepseek/deepseek-v4-flash",
+      "pricing": {
+        "input_usd_per_1m": 0.09,
+        "output_usd_per_1m": 0.18,
+        "cached_input_usd_per_1m": 0.018
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 10,
+        "routine_total": 12,
+        "hard_passed": 4,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
       }
     }
   },
   "evidence": {
-    "suite_version": "ab-v0.10",
+    "suite_version": "ab-v0.11",
     "routine_passed": 12,
     "routine_total": 12,
-    "hard_passed": 6,
+    "hard_passed": 7,
     "hard_total": 8,
     "truncated_at_4k": true,
     "measured_date": "2026-12-28"

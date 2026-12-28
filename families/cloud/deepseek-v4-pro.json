@@ -7,6 +7,7 @@
   "match_patterns": [
     "deepseek/deepseek-v4-pro*",
     "deepseek-v4-pro*",
+    "deepseek/deepseek-r1-0528*",
     "deepseek-reasoner*"
   ],
   "thinking_model": true,
@@ -21,18 +22,43 @@
     "max_tokens_min": 8192,
     "max_tokens_floor_above": 256
   },
+  "by_task": {
+    "hard": { "reasoning_effort": "medium", "max_tokens": 16384 }
+  },
   "by_posture": {
     "eco": { "reasoning_effort": "low", "max_tokens": 8192 },
     "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
   },
   "pricing": {
-    "input_usd_per_1m": 0.89,
-    "output_usd_per_1m": 1.5069,
+    "input_usd_per_1m": 0.85866,
+    "output_usd_per_1m": 1.5217,
     "cached_input_usd_per_1m": 0.20
   },
   "quirks": [
     "truncates_at_4k_thinking"
   ],
+  "variants": {
+    "deepseek/deepseek-v4-pro*": {
+      "openrouter_id": "deepseek/deepseek-v4-pro",
+      "pricing": {
+        "input_usd_per_1m": 0.85866,
+        "output_usd_per_1m": 1.5217,
+        "cached_input_usd_per_1m": 0.20
+      }
+    },
+    "deepseek/deepseek-r1-0528*": {
+      "openrouter_id": "deepseek/deepseek-r1-0528",
+      "pricing": {
+        "input_usd_per_1m": 0.50,
+        "output_usd_per_1m": 2.15,
+        "cached_input_usd_per_1m": 0.35
+      },
+      "quirks": [
+        "truncates_at_4k_thinking",
+        "high_reasoning_token_ratio"
+      ]
+    }
+  },
   "evidence": {
     "suite_version": "catalog-v1",
     "measured_date": "2026-12-28"

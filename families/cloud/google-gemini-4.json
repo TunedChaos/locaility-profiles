@@ -4,6 +4,7 @@
   "kind": "cloud",
   "provider": "gemini",
   "match_patterns": [
+    "gemini-4-helium*",
     "gemini-4-hydrogen*",
     "gemini-4-neon*",
     "gemini-4-carbon*",
@@ -25,6 +26,31 @@
     "prefer_low_thinking_under_16k"
   ],
   "variants": {
+    "gemini-4-helium*": {
+      "defaults": {
+        "max_tokens": 8192,
+        "reasoning_effort": "low",
+        "temperature": 0.2
+      },
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
+        "quality": { "reasoning_effort": "medium", "max_tokens": 16384 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 1.50,
+        "output_usd_per_1m": 7.50,
+        "cached_input_usd_per_1m": 0.075
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 8,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
+      }
+    },
     "gemini-4-hydrogen*": {
       "openrouter_id": "google/gemini-4-hydrogen",
       "defaults": {
@@ -42,7 +68,7 @@
         "cached_input_usd_per_1m": 0.075
       },
       "evidence": {
-        "suite_version": "ab-v0.10",
+        "suite_version": "ab-v0.11",
         "routine_passed": 12,
         "routine_total": 12,
         "hard_passed": 8,
@@ -59,10 +85,10 @@
         "cached_input_usd_per_1m": 0.15
       },
       "evidence": {
-        "suite_version": "ab-v0.10",
+        "suite_version": "ab-v0.11",
         "routine_passed": 12,
         "routine_total": 12,
-        "hard_passed": 2,
+        "hard_passed": 8,
         "hard_total": 8,
         "truncated_at_4k": true,
         "measured_date": "2026-12-28"
@@ -79,7 +105,16 @@
         "truncates_at_4k_thinking",
         "prefer_low_thinking_under_16k",
         "high_cost_flagship"
-      ]
+      ],
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 5,
+        "hard_total": 8,
+        "truncated_at_4k": true,
+        "measured_date": "2026-12-28"
+      }
     },
     "gemini-4-argon*": {
       "openrouter_id": "google/gemini-4-argon",
@@ -92,11 +127,15 @@
         "truncates_at_4k_thinking",
         "prefer_low_thinking_under_16k",
         "high_cost_flagship"
-      ]
+      ],
+      "evidence": {
+        "suite_version": "catalog-v1",
+        "measured_date": "2026-12-28"
+      }
     }
   },
   "evidence": {
-    "suite_version": "ab-v0.10",
+    "suite_version": "ab-v0.11",
     "routine_passed": 12,
     "routine_total": 12,
     "hard_passed": 8,

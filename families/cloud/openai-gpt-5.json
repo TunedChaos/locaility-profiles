@@ -7,6 +7,9 @@
     "gpt-5.6-luna*",
     "gpt-5.6-terra*",
     "gpt-5.6-sol*",
+    "gpt-5.5*",
+    "gpt-5.4-mini*",
+    "gpt-5.4-nano*",
     "gpt-5.4*",
     "gpt-5.3-codex*"
   ],
@@ -33,10 +36,10 @@
         "cached_input_usd_per_1m": 0.02
       },
       "evidence": {
-        "suite_version": "ab-v0.10",
+        "suite_version": "ab-v0.11",
         "routine_passed": 12,
         "routine_total": 12,
-        "hard_passed": 5,
+        "hard_passed": 7,
         "hard_total": 8,
         "truncated_at_4k": false,
         "measured_date": "2026-12-28"
@@ -50,10 +53,10 @@
         "cached_input_usd_per_1m": 0.20
       },
       "evidence": {
-        "suite_version": "ab-v0.10",
+        "suite_version": "ab-v0.11",
         "routine_passed": 12,
         "routine_total": 12,
-        "hard_passed": 7,
+        "hard_passed": 8,
         "hard_total": 8,
         "truncated_at_4k": false,
         "measured_date": "2026-12-28"
@@ -73,7 +76,7 @@
       },
       "quirks": ["high_cost_flagship"],
       "evidence": {
-        "suite_version": "ab-v0.10",
+        "suite_version": "ab-v0.11",
         "routine_passed": 12,
         "routine_total": 12,
         "hard_passed": 8,
@@ -88,6 +91,80 @@
         "input_usd_per_1m": 2.50,
         "output_usd_per_1m": 15.00,
         "cached_input_usd_per_1m": 0.25
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 8,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "gpt-5.4-mini*": {
+      "openrouter_id": "openai/gpt-5.4-mini",
+      "by_task": {
+        "hard": { "max_tokens": 12288, "reasoning_effort": "medium" }
+      },
+      "pricing": {
+        "input_usd_per_1m": 0.75,
+        "output_usd_per_1m": 4.50,
+        "cached_input_usd_per_1m": 0.075
+      },
+      "quirks": ["high_reasoning_token_ratio"],
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 11,
+        "routine_total": 12,
+        "hard_passed": 4,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "gpt-5.4-nano*": {
+      "openrouter_id": "openai/gpt-5.4-nano",
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
+        "quality": { "reasoning_effort": "high", "max_tokens": 12288 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 0.20,
+        "output_usd_per_1m": 1.25,
+        "cached_input_usd_per_1m": 0.02
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 6,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
+      }
+    },
+    "gpt-5.5*": {
+      "openrouter_id": "openai/gpt-5.5",
+      "defaults": { "max_tokens": 12288, "reasoning_effort": "medium" },
+      "by_posture": {
+        "eco": { "reasoning_effort": "low", "max_tokens": 8192 },
+        "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
+      },
+      "pricing": {
+        "input_usd_per_1m": 5.00,
+        "output_usd_per_1m": 30.00,
+        "cached_input_usd_per_1m": 0.50
+      },
+      "quirks": ["high_cost_flagship"],
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 8,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
       }
     },
     "gpt-5.3-codex*": {
@@ -96,11 +173,20 @@
         "input_usd_per_1m": 1.75,
         "output_usd_per_1m": 14.00,
         "cached_input_usd_per_1m": 0.175
+      },
+      "evidence": {
+        "suite_version": "ab-v0.11",
+        "routine_passed": 12,
+        "routine_total": 12,
+        "hard_passed": 8,
+        "hard_total": 8,
+        "truncated_at_4k": false,
+        "measured_date": "2026-12-28"
       }
     }
   },
   "evidence": {
-    "suite_version": "ab-v0.10",
+    "suite_version": "ab-v0.11",
     "routine_passed": 12,
     "routine_total": 12,
     "hard_passed": 8,
