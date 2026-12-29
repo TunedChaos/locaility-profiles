@@ -40,7 +40,7 @@
       ],
       "hardware_brackets": {
         "gpu-8g": {
-          "median_tg_tok_s": 200.3,
+          "median_tg_tok_s": 205.1,
           "recommended_max_rounds": 2,
           "samples": 1
         },
@@ -57,12 +57,12 @@
         "hard_passed": 0,
         "hard_total": 8,
         "truncated_at_4k": true,
-        "measured_date": "2026-12-28"
+        "measured_date": "2026-12-29"
       }
     }
   },
   "evidence": {
     "suite_version": "catalog-v1",
-    "measured_date": "2026-12-28"
+    "measured_date": "2026-12-29"
   }
 }
