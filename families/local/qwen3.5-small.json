@@ -42,7 +42,7 @@
         "gpu-8g": {
           "median_tg_tok_s": 205.1,
           "recommended_max_rounds": 2,
-          "samples": 2
+          "samples": 1
         },
         "gpu-24g": {
           "median_tg_tok_s": 524.8,
