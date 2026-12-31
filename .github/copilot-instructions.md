@@ -15,5 +15,6 @@ When reviewing pull requests or generating CodeQL Copilot Autofix patches in `Tu
    - Pin every `uses:` reference in `.github/workflows/*.yml` to a full 40-character commit SHA with a trailing version comment.
    - Never interpolate untrusted `${{ github.event... }}` fields directly inside `run:` shell blocks; pass values through `env:` variables.
    - Never use `--clobber` on GitHub Releases; releases are immutable and SLSA-attested.
-5. **Prose hygiene:**
+5. **Prose & local verification hygiene:**
    - Never use em-dashes or en-dashes in JSON, comments, or documentation.
+   - Run `llm-use run --errors-only -- npm test` (or `npm test` when LocAIlity is not installed) after each major schema/profile/script change and on the final tree before `git push` or opening/updating a pull request.

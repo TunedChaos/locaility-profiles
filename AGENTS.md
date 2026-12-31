@@ -14,4 +14,4 @@ This repository (`TunedChaos/locaility-profiles`) maintains the community per-mo
    - Start every code file (`scripts/*.mjs`) with a comment containing its relative path from the repository root.
    - Keep code files concise (well under 750 lines) with return-early guard clauses and zero duplicated helpers.
    - Never use em-dashes or en-dashes in comments, prose, or docs; use colons, semicolons, parentheses, or ASCII hyphens.
-5. **Verification:** Run `npm test` (schema validation, negative security tests, deterministic bundle build, and pricing check) before committing or opening a pull request.
+5. **Local Verification (After Major Changes & Before PRs):** Run `llm-use run --errors-only -- npm test` (or `npm test` if LocAIlity is not installed; runs schema validation, negative security tests, deterministic bundle build, and pricing check) after each major schema/profile/script change and on the final code tree before `git push` or opening/updating a pull request. Wrapping with `llm-use run` cleanly drains and unloads idle local-host models so system resources are free for test runs.
