@@ -58,6 +58,9 @@ function compilePatternEntry(familyObj, pattern) {
   const avoid = variant.avoid_tasks || familyObj.avoid_tasks;
   if (Array.isArray(avoid) && avoid.length > 0) entry.avoid_tasks = [...avoid];
 
+  const execHints = { ...(familyObj.execution_hints || {}), ...(variant.execution_hints || {}) };
+  if (Object.keys(execHints).length > 0) entry.execution_hints = execHints;
+
   const evidence = variant.evidence || familyObj.evidence;
   if (evidence) entry.evidence = { ...evidence };
 

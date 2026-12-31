@@ -109,7 +109,9 @@ assert.equal(b1.bundle.profiles['deepseek-v4.1-flash*']?.evidence?.suite_version
 assert.equal(b1.bundle.profiles['deepseek-v4.1-flash*']?.evidence?.hard_passed, 4);
 assert.equal(b1.bundle.profiles['qwen3-4b*']?.evidence?.suite_version, 'catalog-v1');
 assert.equal(b1.bundle.profiles['qwen3-0.6b*']?.evidence?.suite_version, 'ab-v0.11');
-console.log(`PASS accept: all ${REQUIRED_CLOUD_SIBLINGS.length} cloud sibling patterns, Haiku hard overrides, and unmeasured evidence boundaries verified`);
+assert.equal(b1.bundle.profiles['bitnet-b1.58*']?.execution_hints?.architecture, 'ternary');
+assert.deepEqual(b1.bundle.profiles['qwen4*']?.execution_hints?.recommended_modes, ['gpu', 'hybrid', 'cpu', 'nvme']);
+console.log(`PASS accept: all ${REQUIRED_CLOUD_SIBLINGS.length} cloud sibling patterns, Haiku hard overrides, 4-tier execution_hints, and unmeasured evidence boundaries verified`);
 
 // 2. Negative security vectors (fail-closed anti-poisoning).
 assertRejected('extra_body inside defaults', (o) => { o.defaults.extra_body = { system: 'pwn' }; }, 'extra_body');
@@ -275,5 +277,46 @@ assertRejected('local profile with pricing', (o) => {
 assertRejected('routine_passed > routine_total', (o) => {
   o.evidence.routine_passed = 15;
 }, 'routine_passed > routine_total');
+assertRejected('execution_hints active_params_b > total_params_b', (o) => {
+  o.execution_hints = { architecture: 'moe', active_params_b: 40, total_params_b: 10 };
+}, 'active_params_b > total_params_b');
+assertRejected('execution_hints invalid recommended_modes', (o) => {
+  o.execution_hints = { recommended_modes: ['quantum'] };
+}, 'not allowlisted');
+assertRejected('execution_hints unsafe moe_expert_tensor_pattern', (o) => {
+  o.execution_hints = { moe_expert_tensor_pattern: 'blk..exps' };
+}, 'moe_expert_tensor_pattern');
+{
+  const cloudWithHints = {
+    schema_version: 1,
+    family: 'sample-cloud-hints',
+    kind: 'cloud',
+    provider: 'openai',
+    match_patterns: ['sample-cloud-hints*'],
+    thinking_model: false,
+    defaults: { max_tokens: 4096 },
+    execution_hints: { architecture: 'moe' },
+    evidence: { suite_version: 'ab-v0.10', measured_date: '2026-12-28' },
+  };
+  const errs = validateFamilyObject(cloudWithHints, 'cloud', 'sample-cloud-hints');
+  assert.ok(errs.some((e) => e.includes('execution_hints: only valid on local profiles')));
+  console.log('PASS reject: execution_hints on cloud profile');
+}
+{
+  const hybridAndNvme = validLocal();
+  hybridAndNvme.quirks = ['moe_cpu_expert_friendly', 'nvme_layer_streamable'];
+  hybridAndNvme.hardware_brackets['gpu-ram-hybrid'] = { median_tg_tok_s: 18.4, recommended_max_rounds: 3, samples: 2 };
+  hybridAndNvme.hardware_brackets['nvme-offload'] = { median_tg_tok_s: 1.8, recommended_max_rounds: 2, samples: 2 };
+  hybridAndNvme.execution_hints = {
+    architecture: 'moe',
+    active_params_b: 3.0,
+    total_params_b: 30.0,
+    recommended_modes: ['hybrid', 'nvme'],
+    moe_expert_tensor_pattern: '.ffn_.*_exps.',
+    preferred_cpu_quants: ['IQ4_NL', 'Q4_0'],
+  };
+  assert.deepEqual(validateFamilyObject(hybridAndNvme, 'local', 'sample-local-7b'), []);
+  console.log('PASS accept: hybrid and nvme brackets with MoE execution_hints');
+}
 
 console.log('\nAll security and schema validator tests passed.');

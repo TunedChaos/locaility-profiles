@@ -33,8 +33,18 @@
   },
   "quirks": [
     "truncates_at_4k_thinking",
-    "high_reasoning_token_ratio"
+    "high_reasoning_token_ratio",
+    "moe_cpu_expert_friendly",
+    "nvme_layer_streamable"
   ],
+  "execution_hints": {
+    "architecture": "moe",
+    "active_params_b": 3.0,
+    "total_params_b": 35.0,
+    "recommended_modes": ["gpu", "hybrid", "cpu", "nvme"],
+    "moe_expert_tensor_pattern": ".ffn_.*_exps.",
+    "preferred_cpu_quants": ["IQ4_NL", "Q4_K_M", "UD-IQ4_XS"]
+  },
   "hardware_brackets": {
     "gpu-24g": {
       "median_tg_tok_s": 206.2,

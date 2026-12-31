@@ -24,12 +24,12 @@ const TOP_KEYS = new Set([
   'schema_version', 'family', 'kind', 'provider', 'openrouter_id',
   'match_patterns', 'thinking_model', 'policy', 'defaults', 'bounds',
   'by_task', 'by_posture', 'pricing', 'quirks', 'avoid_tasks',
-  'hardware_brackets', 'variants', 'evidence',
+  'execution_hints', 'hardware_brackets', 'variants', 'evidence',
 ]);
 const VARIANT_KEYS = new Set([
   'openrouter_id', 'thinking_model', 'policy', 'defaults', 'bounds',
   'by_task', 'by_posture', 'pricing', 'quirks', 'avoid_tasks',
-  'hardware_brackets', 'evidence',
+  'execution_hints', 'hardware_brackets', 'evidence',
 ]);
 const CLOUD_PROVIDERS = new Set([
   'anthropic', 'openai', 'gemini', 'openrouter', 'deepseek', 'mistral',
@@ -43,7 +43,9 @@ const TASKS = new Set([
 const POSTURES = new Set(['eco', 'balanced', 'quality']);
 const BRACKETS = new Set([
   'gpu-48g+', 'gpu-24g', 'gpu-16g', 'gpu-12g', 'gpu-8g',
+  'gpu-ram-hybrid',
   'unified-64g+', 'unified-32g', 'unified-16g', 'cpu-only',
+  'nvme-offload',
 ]);
 export const ALLOWED_QUIRKS = new Set([
   'truncates_at_4k_thinking', 'prefer_low_thinking_under_16k',
@@ -51,7 +53,17 @@ export const ALLOWED_QUIRKS = new Set([
   'fast_non_thinking_coder', 'small_triage_worker',
   'high_reasoning_token_ratio', 'strict_line_length_drift',
   'json_schema_drift', 'high_cost_flagship',
+  'moe_cpu_expert_friendly', 'cpu_simd_friendly',
+  'ternary_1bit_cpu', 'nvme_layer_streamable',
 ]);
+const EXEC_HINT_KEYS = new Set([
+  'architecture', 'active_params_b', 'total_params_b',
+  'recommended_modes', 'moe_expert_tensor_pattern', 'preferred_cpu_quants',
+]);
+const EXEC_ARCHS = new Set(['dense', 'moe', 'ternary']);
+const EXEC_MODES = new Set(['gpu', 'hybrid', 'cpu', 'nvme']);
+const MOE_PATTERN_RE = /^[A-Za-z0-9._*+^()\\[\]-]{3,64}$/;
+const QUANT_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/;
 export const ALLOWED_AVOID_TASKS = new Set([
   'code', 'hard', 'security_audit', 'tool_calling', 'long_context',
   'strict_json', 'multi_file_refactor', 'review', 'plan', 'prose',
@@ -254,6 +266,63 @@ function checkStringArrayEnum(v, where, allowlist, maxItems, errs) {
   }
 }
 
+function checkExecutionHints(v, where, errs) {
+  if (!isObj(v)) {
+    errs.push(`${where}: expected object`);
+    return;
+  }
+  for (const k of Object.keys(v)) {
+    if (!EXEC_HINT_KEYS.has(k)) {
+      errs.push(`${where}.${k}: unknown execution_hints key`);
+    }
+  }
+  if ('architecture' in v && (typeof v.architecture !== 'string' || !EXEC_ARCHS.has(v.architecture))) {
+    errs.push(`${where}.architecture: expected dense, moe, or ternary`);
+  }
+  if ('active_params_b' in v && !isNum(v.active_params_b, 0.05, 2000)) {
+    errs.push(`${where}.active_params_b: number 0.05..2000 required`);
+  }
+  if ('total_params_b' in v && !isNum(v.total_params_b, 0.05, 5000)) {
+    errs.push(`${where}.total_params_b: number 0.05..5000 required`);
+  }
+  if (
+    isNum(v.active_params_b, 0.05, 2000) &&
+    isNum(v.total_params_b, 0.05, 5000) &&
+    v.active_params_b > v.total_params_b
+  ) {
+    errs.push(`${where}: active_params_b > total_params_b`);
+  }
+  if ('recommended_modes' in v) {
+    if (!Array.isArray(v.recommended_modes) || v.recommended_modes.length === 0) {
+      errs.push(`${where}.recommended_modes: non-empty array (1..4 items) required`);
+    } else {
+      checkStringArrayEnum(v.recommended_modes, `${where}.recommended_modes`, EXEC_MODES, 4, errs);
+    }
+  }
+  if ('moe_expert_tensor_pattern' in v) {
+    const p = v.moe_expert_tensor_pattern;
+    if (typeof p !== 'string' || !MOE_PATTERN_RE.test(p) || p.includes('..')) {
+      errs.push(`${where}.moe_expert_tensor_pattern: invalid safe tensor regex pattern`);
+    }
+  }
+  if ('preferred_cpu_quants' in v) {
+    const q = v.preferred_cpu_quants;
+    if (!Array.isArray(q) || q.length < 1 || q.length > 8) {
+      errs.push(`${where}.preferred_cpu_quants: non-empty array (1..8 items) required`);
+    } else {
+      const seen = new Set();
+      for (const tok of q) {
+        if (typeof tok !== 'string' || !QUANT_TOKEN_RE.test(tok) || tok.includes('..')) {
+          errs.push(`${where}.preferred_cpu_quants: invalid quant token ${JSON.stringify(tok)}`);
+        } else if (seen.has(tok)) {
+          errs.push(`${where}.preferred_cpu_quants: duplicate token "${tok}"`);
+        }
+        seen.add(tok);
+      }
+    }
+  }
+}
+
 function checkHardwareBrackets(v, where, errs) {
   if (!isObj(v)) {
     errs.push(`${where}: expected object`);
@@ -344,6 +413,10 @@ function checkSharedSections(obj, where, isCloud, errs) {
   }
   if ('quirks' in obj) checkStringArrayEnum(obj.quirks, `${where}.quirks`, ALLOWED_QUIRKS, 12, errs);
   if ('avoid_tasks' in obj) checkStringArrayEnum(obj.avoid_tasks, `${where}.avoid_tasks`, ALLOWED_AVOID_TASKS, 10, errs);
+  if ('execution_hints' in obj) {
+    if (isCloud) errs.push(`${where}.execution_hints: only valid on local profiles`);
+    else checkExecutionHints(obj.execution_hints, `${where}.execution_hints`, errs);
+  }
   if ('hardware_brackets' in obj) {
     if (isCloud) errs.push(`${where}.hardware_brackets: only valid on local profiles`);
     else checkHardwareBrackets(obj.hardware_brackets, `${where}.hardware_brackets`, errs);

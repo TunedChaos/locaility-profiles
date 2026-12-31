@@ -115,7 +115,11 @@
           "high_reasoning_token_ratio",
           "strict_line_length_drift",
           "json_schema_drift",
-          "high_cost_flagship"
+          "high_cost_flagship",
+          "moe_cpu_expert_friendly",
+          "cpu_simd_friendly",
+          "ternary_1bit_cpu",
+          "nvme_layer_streamable"
         ]
       }
     },
@@ -139,6 +143,9 @@
         ]
       }
     },
+    "execution_hints": {
+      "$ref": "#/$defs/executionHints"
+    },
     "hardware_brackets": {
       "type": "object",
       "additionalProperties": false,
@@ -148,10 +155,12 @@
         "gpu-16g": { "$ref": "#/$defs/hardwareBracket" },
         "gpu-12g": { "$ref": "#/$defs/hardwareBracket" },
         "gpu-8g": { "$ref": "#/$defs/hardwareBracket" },
+        "gpu-ram-hybrid": { "$ref": "#/$defs/hardwareBracket" },
         "unified-64g+": { "$ref": "#/$defs/hardwareBracket" },
         "unified-32g": { "$ref": "#/$defs/hardwareBracket" },
         "unified-16g": { "$ref": "#/$defs/hardwareBracket" },
-        "cpu-only": { "$ref": "#/$defs/hardwareBracket" }
+        "cpu-only": { "$ref": "#/$defs/hardwareBracket" },
+        "nvme-offload": { "$ref": "#/$defs/hardwareBracket" }
       }
     },
     "variants": {
@@ -205,6 +214,42 @@
         "input_usd_per_1m": { "type": "number", "minimum": 0.0, "maximum": 500.0 },
         "output_usd_per_1m": { "type": "number", "minimum": 0.0, "maximum": 500.0 },
         "cached_input_usd_per_1m": { "type": "number", "minimum": 0.0, "maximum": 500.0 }
+      }
+    },
+    "executionHints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "architecture": {
+          "type": "string",
+          "enum": ["dense", "moe", "ternary"]
+        },
+        "active_params_b": { "type": "number", "minimum": 0.05, "maximum": 2000.0 },
+        "total_params_b": { "type": "number", "minimum": 0.05, "maximum": 5000.0 },
+        "recommended_modes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["gpu", "hybrid", "cpu", "nvme"]
+          }
+        },
+        "moe_expert_tensor_pattern": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._*+^()\\\\\\[\\]-]{3,64}$"
+        },
+        "preferred_cpu_quants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$"
+          }
+        }
       }
     },
     "hardwareBracket": {
@@ -290,7 +335,11 @@
               "high_reasoning_token_ratio",
               "strict_line_length_drift",
               "json_schema_drift",
-              "high_cost_flagship"
+              "high_cost_flagship",
+              "moe_cpu_expert_friendly",
+              "cpu_simd_friendly",
+              "ternary_1bit_cpu",
+              "nvme_layer_streamable"
             ]
           }
         },
@@ -314,6 +363,7 @@
             ]
           }
         },
+        "execution_hints": { "$ref": "#/$defs/executionHints" },
         "hardware_brackets": {
           "type": "object",
           "additionalProperties": false,
@@ -323,10 +373,12 @@
             "gpu-16g": { "$ref": "#/$defs/hardwareBracket" },
             "gpu-12g": { "$ref": "#/$defs/hardwareBracket" },
             "gpu-8g": { "$ref": "#/$defs/hardwareBracket" },
+            "gpu-ram-hybrid": { "$ref": "#/$defs/hardwareBracket" },
             "unified-64g+": { "$ref": "#/$defs/hardwareBracket" },
             "unified-32g": { "$ref": "#/$defs/hardwareBracket" },
             "unified-16g": { "$ref": "#/$defs/hardwareBracket" },
-            "cpu-only": { "$ref": "#/$defs/hardwareBracket" }
+            "cpu-only": { "$ref": "#/$defs/hardwareBracket" },
+            "nvme-offload": { "$ref": "#/$defs/hardwareBracket" }
           }
         },
         "evidence": { "$ref": "#/$defs/evidence" }
