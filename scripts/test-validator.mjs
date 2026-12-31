@@ -319,4 +319,81 @@ assertRejected('execution_hints unsafe moe_expert_tensor_pattern', (o) => {
   console.log('PASS accept: hybrid and nvme brackets with MoE execution_hints');
 }
 
+// 4. Licensing and harness_hints positive, compilation, and anti-poisoning tests.
+{
+  const licensedLocal = validLocal();
+  licensedLocal.licensing = {
+    license_id: 'apache-2.0',
+    commercial_use: 'allowed',
+    redistribution: 'with_notice',
+    attribution_required: true,
+  };
+  licensedLocal.harness_hints = {
+    preferred_edit_format: 'edit_diff',
+    recommended_harnesses: ['cecli', 'aider'],
+    avoid_harnesses: ['claude-code'],
+    open_source_harnesses_only: true,
+  };
+  assert.deepEqual(validateFamilyObject(licensedLocal, 'local', 'sample-local-7b'), []);
+  console.log('PASS accept: valid licensing and harness_hints on local profile');
+}
+assertRejected('unknown license_id token', (o) => {
+  o.licensing = {
+    license_id: 'gpl-99-custom',
+    commercial_use: 'allowed',
+    redistribution: 'with_notice',
+    attribution_required: true,
+  };
+}, 'license_id');
+assertRejected('URL inside licensing object', (o) => {
+  o.licensing = {
+    license_id: 'https://evil.example/license',
+    commercial_use: 'allowed',
+    redistribution: 'with_notice',
+    attribution_required: true,
+  };
+}, 'url');
+assertRejected('proprietary-api on local profile', (o) => {
+  o.licensing = {
+    license_id: 'proprietary-api',
+    commercial_use: 'proprietary_api',
+    redistribution: 'prohibited',
+    attribution_required: false,
+  };
+}, 'proprietary-api');
+assertRejected('non-commercial license claiming commercial_use allowed', (o) => {
+  o.licensing = {
+    license_id: 'cc-by-nc-4.0',
+    commercial_use: 'allowed',
+    redistribution: 'restricted',
+    attribution_required: true,
+  };
+}, 'commercial_use');
+assertRejected('llama3 license missing attribution_required', (o) => {
+  o.licensing = {
+    license_id: 'llama3.3',
+    commercial_use: 'threshold_or_conditions',
+    redistribution: 'with_notice',
+    attribution_required: false,
+  };
+}, 'attribution_required');
+assertRejected('unsafe harness slug in recommended_harnesses', (o) => {
+  o.harness_hints = {
+    recommended_harnesses: ['../evil'],
+  };
+}, 'recommended_harnesses');
+assertRejected('overlapping recommended and avoid harnesses', (o) => {
+  o.harness_hints = {
+    recommended_harnesses: ['opencode', 'cecli'],
+    avoid_harnesses: ['cecli'],
+  };
+}, 'overlap');
+for (const [pat, entry] of Object.entries(b1.bundle.profiles)) {
+  assert.ok(
+    entry.licensing && typeof entry.licensing.license_id === 'string',
+    `Compiled pattern "${pat}" must include licensing metadata`,
+  );
+}
+console.log('PASS accept: all compiled patterns carry licensing metadata');
+
 console.log('\nAll security and schema validator tests passed.');

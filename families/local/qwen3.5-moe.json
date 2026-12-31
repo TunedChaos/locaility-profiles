@@ -52,6 +52,16 @@
       "samples": 2
     }
   },
+  "licensing": {
+    "license_id": "apache-2.0",
+    "commercial_use": "allowed",
+    "redistribution": "with_notice",
+    "attribution_required": true
+  },
+  "harness_hints": {
+    "preferred_edit_format": "native_tools",
+    "recommended_harnesses": ["opencode", "cecli", "aider"]
+  },
   "variants": {
     "qwen4*": {
       "evidence": {

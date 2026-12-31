@@ -71,7 +71,8 @@ gh attestation verify profiles-v1.json \
 ```
 See [SECURITY.md](SECURITY.md) for the full threat model and vulnerability reporting instructions.
 
-## License
+## License & Attributions
 
 - **Profile data (`families/**/*.json`, `profiles-v1.json`):** CC0 1.0 Universal (Public Domain)
 - **Validation, build, and workflow code (`scripts/`, `schema/`, `.github/`):** MIT License
+- **Upstream attributions, trademarks, and informational-only disclaimers:** See [ATTRIBUTIONS.md](ATTRIBUTIONS.md)

@@ -173,6 +173,12 @@
         "$ref": "#/$defs/variantOverride"
       }
     },
+    "licensing": {
+      "$ref": "#/$defs/modelLicensing"
+    },
+    "harness_hints": {
+      "$ref": "#/$defs/harnessHints"
+    },
     "evidence": {
       "$ref": "#/$defs/evidence"
     }
@@ -381,7 +387,103 @@
             "nvme-offload": { "$ref": "#/$defs/hardwareBracket" }
           }
         },
-        "evidence": { "$ref": "#/$defs/evidence" }
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "licensing": { "$ref": "#/$defs/modelLicensing" },
+        "harness_hints": { "$ref": "#/$defs/harnessHints" }
+      }
+    },
+    "modelLicensing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "license_id",
+        "commercial_use",
+        "redistribution",
+        "attribution_required"
+      ],
+      "properties": {
+        "license_id": {
+          "type": "string",
+          "enum": [
+            "apache-2.0",
+            "mit",
+            "bsd-2-clause",
+            "bsd-3-clause",
+            "cc0-1.0",
+            "unlicense",
+            "zlib",
+            "cc-by-4.0",
+            "cc-by-sa-4.0",
+            "cc-by-nc-4.0",
+            "cc-by-nc-sa-4.0",
+            "llama3",
+            "llama3.1",
+            "llama3.2",
+            "llama3.3",
+            "llama4",
+            "gemma",
+            "tongyi-qianwen",
+            "deepseek",
+            "mistral-research",
+            "nvidia-open-model",
+            "msr",
+            "falcon-tii",
+            "rail-m",
+            "rail-nc",
+            "proprietary-api",
+            "custom-review"
+          ]
+        },
+        "commercial_use": {
+          "type": "string",
+          "enum": [
+            "allowed",
+            "threshold_or_conditions",
+            "non_commercial",
+            "proprietary_api",
+            "custom_review"
+          ]
+        },
+        "redistribution": {
+          "type": "string",
+          "enum": ["permissive", "with_notice", "restricted", "prohibited"]
+        },
+        "attribution_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "harnessHints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preferred_edit_format": {
+          "type": "string",
+          "enum": ["native_tools", "edit_diff", "whole_file"]
+        },
+        "recommended_harnesses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,31}$"
+          }
+        },
+        "avoid_harnesses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,31}$"
+          }
+        },
+        "open_source_harnesses_only": {
+          "type": "boolean"
+        }
       }
     }
   }

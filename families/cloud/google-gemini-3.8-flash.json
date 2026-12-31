@@ -30,6 +30,12 @@
     "truncates_at_4k_thinking",
     "prefer_low_thinking_under_16k"
   ],
+  "licensing": {
+    "license_id": "proprietary-api",
+    "commercial_use": "proprietary_api",
+    "redistribution": "prohibited",
+    "attribution_required": false
+  },
   "variants": {
     "gemini-3.8-flash*": {
       "openrouter_id": "google/gemini-3.8-flash",

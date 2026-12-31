@@ -37,6 +37,12 @@
   "quirks": [
     "truncates_at_4k_thinking"
   ],
+  "licensing": {
+    "license_id": "proprietary-api",
+    "commercial_use": "proprietary_api",
+    "redistribution": "prohibited",
+    "attribution_required": false
+  },
   "variants": {
     "deepseek/deepseek-v4-pro*": {
       "openrouter_id": "deepseek/deepseek-v4-pro",

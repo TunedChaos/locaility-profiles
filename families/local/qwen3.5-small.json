@@ -22,6 +22,16 @@
   "quirks": [
     "small_triage_worker"
   ],
+  "licensing": {
+    "license_id": "apache-2.0",
+    "commercial_use": "allowed",
+    "redistribution": "with_notice",
+    "attribution_required": true
+  },
+  "harness_hints": {
+    "preferred_edit_format": "edit_diff",
+    "recommended_harnesses": ["cecli", "aichat"]
+  },
   "variants": {
     "qwen3-0.6b*": {
       "thinking_model": true,

@@ -24,6 +24,16 @@
     "eco": { "max_tokens": 3072, "max_rounds": 3 },
     "quality": { "max_tokens": 8192, "max_rounds": 5 }
   },
+  "licensing": {
+    "license_id": "llama3",
+    "commercial_use": "threshold_or_conditions",
+    "redistribution": "with_notice",
+    "attribution_required": true
+  },
+  "harness_hints": {
+    "preferred_edit_format": "edit_diff",
+    "recommended_harnesses": ["cecli", "aider", "opencode"]
+  },
   "evidence": {
     "suite_version": "catalog-v1",
     "measured_date": "2026-12-28"

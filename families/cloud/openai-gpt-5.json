@@ -23,6 +23,12 @@
     "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
     "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
   },
+  "licensing": {
+    "license_id": "proprietary-api",
+    "commercial_use": "proprietary_api",
+    "redistribution": "prohibited",
+    "attribution_required": false
+  },
   "variants": {
     "gpt-5.6-luna*": {
       "openrouter_id": "openai/gpt-5.6-luna",

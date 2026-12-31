@@ -18,6 +18,12 @@
     "eco": { "reasoning_effort": "low", "max_tokens": 4096 },
     "quality": { "reasoning_effort": "high", "max_tokens": 16384 }
   },
+  "licensing": {
+    "license_id": "proprietary-api",
+    "commercial_use": "proprietary_api",
+    "redistribution": "prohibited",
+    "attribution_required": false
+  },
   "variants": {
     "claude-haiku-4*": {
       "openrouter_id": "anthropic/claude-haiku-4.5",
