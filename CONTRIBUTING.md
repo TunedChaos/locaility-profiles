@@ -33,10 +33,12 @@ Pull requests fail CI automatically if any of the following rules are violated:
 
 ## Running Checks Locally
 
+Run the full verification suite after each major profile, schema, or script change and on the final tree before pushing or opening a pull request (wrap in `llm-use run --errors-only --` when LocAIlity is installed so idle local models unload cleanly first):
+
 ```sh
-node scripts/validate-profiles.mjs
-node scripts/test-validator.mjs
-node scripts/build-bundle.mjs --check
+llm-use run --errors-only -- npm test
+# Or directly when LocAIlity is not installed:
+npm test
 ```
 
 ## Review and Licensing
