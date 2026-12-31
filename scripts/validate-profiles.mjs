@@ -601,6 +601,9 @@ export function validateFamilyObject(obj, expectedKind, expectedStem) {
         errs.push(`variants.${pat}.thinking_model: boolean required`);
       }
       checkSharedSections(ov, `variants.${pat}`, isCloud, errs);
+      if (isObj(obj.harness_hints) && isObj(ov.harness_hints)) {
+        checkHarnessHints({ ...obj.harness_hints, ...ov.harness_hints }, `variants.${pat}.harness_hints`, errs);
+      }
     }
   }
   return errs;

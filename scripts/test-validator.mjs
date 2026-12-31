@@ -388,6 +388,19 @@ assertRejected('overlapping recommended and avoid harnesses', (o) => {
     avoid_harnesses: ['cecli'],
   };
 }, 'overlap');
+assertRejected('variant harness_hints overlap with family recommended_harnesses', (o) => {
+  o.harness_hints = {
+    recommended_harnesses: ['opencode', 'cecli'],
+  };
+  o.match_patterns.push('qwen3-sub-*');
+  o.variants = {
+    'qwen3-sub-*': {
+      harness_hints: {
+        avoid_harnesses: ['cecli'],
+      },
+    },
+  };
+}, 'overlap');
 for (const [pat, entry] of Object.entries(b1.bundle.profiles)) {
   assert.ok(
     entry.licensing && typeof entry.licensing.license_id === 'string',
