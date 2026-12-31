@@ -35,6 +35,12 @@
     "truncates_at_4k_thinking",
     "high_reasoning_token_ratio"
   ],
+  "licensing": {
+    "license_id": "proprietary-api",
+    "commercial_use": "proprietary_api",
+    "redistribution": "prohibited",
+    "attribution_required": false
+  },
   "variants": {
     "deepseek/deepseek-v4.1-flash-1214*": {
       "openrouter_id": "deepseek/deepseek-v4.1-flash-1214",

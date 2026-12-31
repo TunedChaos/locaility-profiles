@@ -61,6 +61,12 @@ function compilePatternEntry(familyObj, pattern) {
   const execHints = { ...(familyObj.execution_hints || {}), ...(variant.execution_hints || {}) };
   if (Object.keys(execHints).length > 0) entry.execution_hints = execHints;
 
+  const licensing = variant.licensing || familyObj.licensing;
+  if (licensing) entry.licensing = { ...licensing };
+
+  const harnessHints = { ...(familyObj.harness_hints || {}), ...(variant.harness_hints || {}) };
+  if (Object.keys(harnessHints).length > 0) entry.harness_hints = harnessHints;
+
   const evidence = variant.evidence || familyObj.evidence;
   if (evidence) entry.evidence = { ...evidence };
 

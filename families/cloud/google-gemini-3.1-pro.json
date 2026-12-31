@@ -31,6 +31,12 @@
   "avoid_tasks": [
     "security_audit"
   ],
+  "licensing": {
+    "license_id": "proprietary-api",
+    "commercial_use": "proprietary_api",
+    "redistribution": "prohibited",
+    "attribution_required": false
+  },
   "evidence": {
     "suite_version": "ab-v0.11",
     "routine_passed": 12,
