@@ -43,6 +43,24 @@
     "preferred_edit_format": "native_tools",
     "recommended_harnesses": ["opencode", "cecli", "aider"]
   },
+  "facets": [
+    "code",
+    "code/systems/rust",
+    "code/systems/cpp",
+    "code/web/typescript",
+    "code/web/svelte",
+    "code/backend/python",
+    "code/backend/go",
+    "code/query/sql",
+    "code/infra/devops",
+    "spatial-3d/scene/openusd",
+    "art-2d/vector/svg"
+  ],
+  "modalities": [
+    "text",
+    "tool_calling",
+    "structured_json"
+  ],
   "evidence": {
     "suite_version": "ab-v0.11",
     "routine_passed": 11,

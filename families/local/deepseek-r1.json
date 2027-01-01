@@ -34,6 +34,18 @@
     "preferred_edit_format": "native_tools",
     "recommended_harnesses": ["opencode", "cecli", "aider"]
   },
+  "facets": [
+    "research/synthesis/literature",
+    "research/math/symbolic",
+    "code",
+    "analytics/data/statistics",
+    "business/accounting/reconciliation"
+  ],
+  "modalities": [
+    "text",
+    "tool_calling",
+    "structured_json"
+  ],
   "evidence": {
     "suite_version": "catalog-v1",
     "measured_date": "2026-12-28"
