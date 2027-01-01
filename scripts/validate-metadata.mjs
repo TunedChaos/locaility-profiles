@@ -41,8 +41,8 @@ const EDIT_FORMATS = new Set(['native_tools', 'edit_diff', 'whole_file']);
 const HARNESS_ID_RE = /^[a-z0-9][a-z0-9_-]{1,31}$/;
 const FACET_PATH_RE = /^[a-z0-9][a-z0-9_-]{0,47}(\/[a-z0-9][a-z0-9_-]{0,47}){0,3}$/;
 export const ALLOWED_MODALITIES = new Set([
-  'text', 'image_in', 'audio_in', 'video_in',
-  'image_out', 'audio_out', 'video_out', 'mesh_3d_out',
+  'text', 'image_in', 'audio_in', 'video_in', 'mesh_3d_in',
+  'image_out', 'audio_out', 'video_out', 'mesh_3d_out', 'action_out',
   'tool_calling', 'gui_grounding', 'structured_json',
   'embeddings', 'rerank',
 ]);
@@ -130,8 +130,8 @@ export function checkHarnessHints(v, where, errs) {
 }
 
 export function checkFacets(v, where, errs) {
-  if (!Array.isArray(v) || v.length === 0 || v.length > 16) {
-    errs.push(`${where}: non-empty array (1..16 items) required`);
+  if (!Array.isArray(v) || v.length === 0 || v.length > 32) {
+    errs.push(`${where}: non-empty array (1..32 items) required`);
     return;
   }
   const seen = new Set();
@@ -147,8 +147,8 @@ export function checkFacets(v, where, errs) {
 }
 
 export function checkModalities(v, where, errs) {
-  if (!Array.isArray(v) || v.length === 0 || v.length > 13) {
-    errs.push(`${where}: non-empty array (1..13 items) required`);
+  if (!Array.isArray(v) || v.length === 0 || v.length > 15) {
+    errs.push(`${where}: non-empty array (1..15 items) required`);
     return;
   }
   const seen = new Set();
