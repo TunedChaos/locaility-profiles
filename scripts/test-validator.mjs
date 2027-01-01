@@ -420,11 +420,22 @@ console.log('PASS accept: all compiled patterns carry licensing metadata');
 // 4. Hierarchical specialty facets and modalities validation tests
 {
   const facetProfile = validLocal();
-  facetProfile.facets = ['code/systems/rust', 'spatial-3d/scene/openusd'];
-  facetProfile.modalities = ['text', 'image_in', 'tool_calling'];
+  facetProfile.facets = [
+    'code/systems/rust', 'spatial-3d/scene/openusd', 'spatial-3d/dcc/blender',
+    'spatial-3d/dcc/maya', 'spatial-3d/dcc/3dsmax', 'spatial-3d/dcc/houdini',
+    'spatial-3d/render/shaders', 'spatial-3d/render/engines', 'engineering/cad/parametric',
+    'engineering/eda/pcb', 'code/game/gdscript', 'code/game/unity', 'code/game/unreal',
+    'video/vfx/compositing', 'audio/dsp/synthesis', 'research/science/gis-earth',
+    'research/science/physics-quantum', 'code/security/reverse-engineering',
+    'office/document/automation', 'control/hardware/vla',
+  ];
+  facetProfile.modalities = ['text', 'image_in', 'mesh_3d_in', 'action_out', 'tool_calling'];
   assert.deepEqual(validateFamilyObject(facetProfile, 'local', 'sample-local-7b'), []);
-  console.log('PASS accept: hierarchical specialty facets and modalities');
+  console.log('PASS accept: 20 hierarchical specialty facets and mesh_3d_in + action_out modalities');
 }
+assertRejected('over-32 facets rejected', (o) => {
+  o.facets = Array.from({ length: 33 }, (_, i) => `code/lang/lang-${i}`);
+}, 'facets');
 assertRejected('uppercase or malformed facet path', (o) => {
   o.facets = ['Code/Systems/Rust'];
 }, 'facets');

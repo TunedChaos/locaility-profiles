@@ -53,7 +53,11 @@
     "code/backend/go",
     "code/query/sql",
     "code/infra/devops",
+    "code/game",
+    "spatial-3d/dcc",
+    "spatial-3d/render/shaders",
     "spatial-3d/scene/openusd",
+    "engineering/cad/parametric",
     "art-2d/vector/svg"
   ],
   "modalities": [

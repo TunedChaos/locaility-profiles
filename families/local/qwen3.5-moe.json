@@ -70,7 +70,10 @@
     "research/synthesis/literature",
     "writing",
     "writing/synthesis/summarization",
+    "spatial-3d/dcc",
+    "spatial-3d/render/shaders",
     "spatial-3d/scene/openusd",
+    "engineering/cad/parametric",
     "analytics/data/statistics",
     "business/accounting/reconciliation"
   ],

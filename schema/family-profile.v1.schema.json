@@ -403,7 +403,7 @@
     "facetList": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 16,
+      "maxItems": 32,
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -413,7 +413,7 @@
     "modalityList": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 13,
+      "maxItems": 15,
       "uniqueItems": true,
       "items": {
         "type": "string",
@@ -422,10 +422,12 @@
           "image_in",
           "audio_in",
           "video_in",
+          "mesh_3d_in",
           "image_out",
           "audio_out",
           "video_out",
           "mesh_3d_out",
+          "action_out",
           "tool_calling",
           "gui_grounding",
           "structured_json",
