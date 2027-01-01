@@ -107,7 +107,15 @@ for (const haikuPat of ['claude-haiku-5*', 'claude-haiku-4*']) {
 assert.equal(b1.bundle.profiles['gemini-4-argon*']?.evidence?.suite_version, 'catalog-v1');
 assert.equal(b1.bundle.profiles['deepseek-v4.1-flash*']?.evidence?.suite_version, 'ab-v0.10');
 assert.equal(b1.bundle.profiles['deepseek-v4.1-flash*']?.evidence?.hard_passed, 4);
-assert.equal(b1.bundle.profiles['qwen3-4b*']?.evidence?.suite_version, 'catalog-v1');
+assert.equal(b1.bundle.profiles['qwen3.5-4b*']?.evidence?.suite_version, 'catalog-v1');
+assert.equal(b1.bundle.profiles['qwen3-4b*']?.thinking_model, true);
+assert.equal(b1.bundle.profiles['qwen3-4b*']?.defaults?.max_tokens, 4096);
+assert.equal(b1.bundle.profiles['qwen3-4b*']?.by_task?.code?.max_tokens, 6144);
+assert.equal(b1.bundle.profiles['qwen3-4b*']?.evidence?.suite_version, 'ab-v0.11');
+assert.equal(b1.bundle.profiles['qwen3-14b*']?.thinking_model, true);
+assert.equal(b1.bundle.profiles['qwen3-14b*']?.defaults?.max_tokens, 6144);
+assert.equal(b1.bundle.profiles['qwen3-14b*']?.evidence?.suite_version, 'ab-v0.11');
+assert.equal(b1.bundle.profiles['qwen3.5-14b*']?.evidence?.suite_version, 'catalog-v1');
 assert.equal(b1.bundle.profiles['qwen3-0.6b*']?.evidence?.suite_version, 'ab-v0.11');
 assert.equal(b1.bundle.profiles['bitnet-b1.58*']?.execution_hints?.architecture, 'ternary');
 assert.deepEqual(b1.bundle.profiles['qwen4*']?.execution_hints?.recommended_modes, ['gpu', 'hybrid', 'cpu', 'nvme']);
