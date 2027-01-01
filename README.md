@@ -2,7 +2,7 @@
 
 Open-source, family-first inference parameter profiles for [LocAIlity](https://github.com/TunedChaos/locaility) and other local-first AI gateways.
 
-Each file under `families/local/` or `families/cloud/` defines safe default inference parameters (`max_tokens`, `temperature`, `top_p`, `reasoning_effort`, `max_rounds`), numeric guardrail bounds, per-task and per-posture overrides, cloud pricing metadata, structured quirk tags, and reproducible benchmark evidence for one model family.
+Each file under `families/local/` or `families/cloud/` defines safe default inference parameters (`max_tokens`, `temperature`, `top_p`, `reasoning_effort`, `max_rounds`), numeric guardrail bounds, per-task and per-posture overrides, cloud pricing metadata, structured quirk tags, optional hierarchical specialty `facets` and input/output `modalities`, model licensing metadata, and reproducible benchmark evidence for one model family.
 
 ## Design Principles
 
@@ -26,6 +26,7 @@ schema/
   family-profile.v1.schema.json
 scripts/
   validate-profiles.mjs      Fail-closed schema + anti-poisoning + PII validator
+  validate-metadata.mjs      Licensing, harness_hints, specialty facets, and modalities validator
   build-bundle.mjs           Deterministic compiler for dist/profiles-v1.json + SHA256SUMS
   check-pricing-drift.mjs    Weekly OpenRouter public pricing diff helper
   test-validator.mjs         Negative security test suite

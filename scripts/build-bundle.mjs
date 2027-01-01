@@ -67,6 +67,11 @@ function compilePatternEntry(familyObj, pattern) {
   const harnessHints = { ...(familyObj.harness_hints || {}), ...(variant.harness_hints || {}) };
   if (Object.keys(harnessHints).length > 0) entry.harness_hints = harnessHints;
 
+  const facets = variant.facets || familyObj.facets;
+  if (Array.isArray(facets) && facets.length > 0) entry.facets = [...facets];
+  const modalities = variant.modalities || familyObj.modalities;
+  if (Array.isArray(modalities) && modalities.length > 0) entry.modalities = [...modalities];
+
   const evidence = variant.evidence || familyObj.evidence;
   if (evidence) entry.evidence = { ...evidence };
 

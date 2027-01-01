@@ -179,6 +179,12 @@
     "harness_hints": {
       "$ref": "#/$defs/harnessHints"
     },
+    "facets": {
+      "$ref": "#/$defs/facetList"
+    },
+    "modalities": {
+      "$ref": "#/$defs/modalityList"
+    },
     "evidence": {
       "$ref": "#/$defs/evidence"
     }
@@ -389,7 +395,43 @@
         },
         "evidence": { "$ref": "#/$defs/evidence" },
         "licensing": { "$ref": "#/$defs/modelLicensing" },
-        "harness_hints": { "$ref": "#/$defs/harnessHints" }
+        "harness_hints": { "$ref": "#/$defs/harnessHints" },
+        "facets": { "$ref": "#/$defs/facetList" },
+        "modalities": { "$ref": "#/$defs/modalityList" }
+      }
+    },
+    "facetList": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,47}(/[a-z0-9][a-z0-9_-]{0,47}){0,3}$"
+      }
+    },
+    "modalityList": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 13,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "text",
+          "image_in",
+          "audio_in",
+          "video_in",
+          "image_out",
+          "audio_out",
+          "video_out",
+          "mesh_3d_out",
+          "tool_calling",
+          "gui_grounding",
+          "structured_json",
+          "embeddings",
+          "rerank"
+        ]
       }
     },
     "modelLicensing": {

@@ -409,4 +409,25 @@ for (const [pat, entry] of Object.entries(b1.bundle.profiles)) {
 }
 console.log('PASS accept: all compiled patterns carry licensing metadata');
 
+// 4. Hierarchical specialty facets and modalities validation tests
+{
+  const facetProfile = validLocal();
+  facetProfile.facets = ['code/systems/rust', 'spatial-3d/scene/openusd'];
+  facetProfile.modalities = ['text', 'image_in', 'tool_calling'];
+  assert.deepEqual(validateFamilyObject(facetProfile, 'local', 'sample-local-7b'), []);
+  console.log('PASS accept: hierarchical specialty facets and modalities');
+}
+assertRejected('uppercase or malformed facet path', (o) => {
+  o.facets = ['Code/Systems/Rust'];
+}, 'facets');
+assertRejected('traversal in facet path', (o) => {
+  o.facets = ['code/../evil'];
+}, 'facets');
+assertRejected('unknown modality token', (o) => {
+  o.modalities = ['telepathy'];
+}, 'modalities');
+assertRejected('duplicate modality token', (o) => {
+  o.modalities = ['text', 'text'];
+}, 'duplicate');
+
 console.log('\nAll security and schema validator tests passed.');
