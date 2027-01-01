@@ -31,6 +31,26 @@
     "redistribution": "prohibited",
     "attribution_required": false
   },
+  "facets": [
+    "code",
+    "code/systems/rust",
+    "code/web/typescript",
+    "code/security/audit",
+    "writing",
+    "research/synthesis/literature",
+    "control/gui/desktop",
+    "control/gui/browser",
+    "spatial-3d/scene/openusd",
+    "analytics/data/statistics",
+    "business/accounting/reconciliation"
+  ],
+  "modalities": [
+    "text",
+    "image_in",
+    "tool_calling",
+    "gui_grounding",
+    "structured_json"
+  ],
   "variants": {
     "claude-haiku-5*": {
       "openrouter_id": "anthropic/claude-haiku-5.5",

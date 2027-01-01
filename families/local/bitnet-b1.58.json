@@ -51,6 +51,15 @@
     "preferred_edit_format": "edit_diff",
     "recommended_harnesses": ["cecli", "aider"]
   },
+  "facets": [
+    "triage",
+    "writing/synthesis/summarization",
+    "code"
+  ],
+  "modalities": [
+    "text",
+    "structured_json"
+  ],
   "variants": {
     "llama3-8b-1.58*": {
       "licensing": {

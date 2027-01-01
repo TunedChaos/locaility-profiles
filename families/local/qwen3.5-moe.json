@@ -62,6 +62,24 @@
     "preferred_edit_format": "native_tools",
     "recommended_harnesses": ["opencode", "cecli", "aider"]
   },
+  "facets": [
+    "code",
+    "code/systems/rust",
+    "code/app/mobile",
+    "code/web/typescript",
+    "research/synthesis/literature",
+    "writing",
+    "writing/synthesis/summarization",
+    "spatial-3d/scene/openusd",
+    "analytics/data/statistics",
+    "business/accounting/reconciliation"
+  ],
+  "modalities": [
+    "text",
+    "image_in",
+    "tool_calling",
+    "structured_json"
+  ],
   "variants": {
     "qwen4*": {
       "evidence": {

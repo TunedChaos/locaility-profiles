@@ -31,6 +31,28 @@
     "redistribution": "prohibited",
     "attribution_required": false
   },
+  "facets": [
+    "multimodal/omni/any-to-any",
+    "code",
+    "code/systems/rust",
+    "code/web/typescript",
+    "vision/understanding/vqa",
+    "video/understanding/vqa",
+    "control/gui/browser",
+    "spatial-3d/scene/openusd",
+    "research/synthesis/literature",
+    "analytics/data/statistics",
+    "business/accounting/reconciliation"
+  ],
+  "modalities": [
+    "text",
+    "image_in",
+    "audio_in",
+    "video_in",
+    "tool_calling",
+    "gui_grounding",
+    "structured_json"
+  ],
   "variants": {
     "gemini-4-helium*": {
       "defaults": {

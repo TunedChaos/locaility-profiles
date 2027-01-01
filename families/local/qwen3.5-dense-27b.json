@@ -48,6 +48,22 @@
     "preferred_edit_format": "native_tools",
     "recommended_harnesses": ["opencode", "cecli", "aider"]
   },
+  "facets": [
+    "vision/understanding/vqa",
+    "control/gui/desktop",
+    "research/synthesis/literature",
+    "code",
+    "writing",
+    "spatial-3d/scene/openusd",
+    "business/accounting/reconciliation"
+  ],
+  "modalities": [
+    "text",
+    "image_in",
+    "tool_calling",
+    "gui_grounding",
+    "structured_json"
+  ],
   "evidence": {
     "suite_version": "ab-v0.11",
     "routine_passed": 12,

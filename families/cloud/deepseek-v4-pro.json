@@ -43,6 +43,20 @@
     "redistribution": "prohibited",
     "attribution_required": false
   },
+  "facets": [
+    "code",
+    "code/systems/rust",
+    "code/formal/proof",
+    "research/math/symbolic",
+    "research/synthesis/literature",
+    "analytics/data/statistics",
+    "business/finance/quant"
+  ],
+  "modalities": [
+    "text",
+    "tool_calling",
+    "structured_json"
+  ],
   "variants": {
     "deepseek/deepseek-v4-pro*": {
       "openrouter_id": "deepseek/deepseek-v4-pro",

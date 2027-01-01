@@ -32,6 +32,18 @@
     "preferred_edit_format": "edit_diff",
     "recommended_harnesses": ["cecli", "aichat"]
   },
+  "facets": [
+    "triage",
+    "writing",
+    "writing/synthesis/summarization",
+    "control/gui/desktop",
+    "analytics/data/statistics"
+  ],
+  "modalities": [
+    "text",
+    "tool_calling",
+    "structured_json"
+  ],
   "variants": {
     "qwen3-0.6b*": {
       "thinking_model": true,

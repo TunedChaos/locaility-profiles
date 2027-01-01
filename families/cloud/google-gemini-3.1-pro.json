@@ -37,6 +37,24 @@
     "redistribution": "prohibited",
     "attribution_required": false
   },
+  "facets": [
+    "multimodal/omni/any-to-any",
+    "vision/understanding/vqa",
+    "video/understanding/vqa",
+    "audio/speech/stt",
+    "code",
+    "writing",
+    "research/synthesis/literature",
+    "spatial-3d/scene/openusd"
+  ],
+  "modalities": [
+    "text",
+    "image_in",
+    "audio_in",
+    "video_in",
+    "tool_calling",
+    "structured_json"
+  ],
   "evidence": {
     "suite_version": "ab-v0.11",
     "routine_passed": 12,

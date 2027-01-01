@@ -41,6 +41,19 @@
     "redistribution": "prohibited",
     "attribution_required": false
   },
+  "facets": [
+    "code",
+    "research/math/symbolic",
+    "research/synthesis/literature",
+    "analytics/data/statistics",
+    "triage",
+    "writing"
+  ],
+  "modalities": [
+    "text",
+    "tool_calling",
+    "structured_json"
+  ],
   "variants": {
     "deepseek/deepseek-v4.1-flash-1214*": {
       "openrouter_id": "deepseek/deepseek-v4.1-flash-1214",

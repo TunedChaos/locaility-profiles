@@ -36,6 +36,23 @@
     "redistribution": "prohibited",
     "attribution_required": false
   },
+  "facets": [
+    "multimodal/omni/any-to-any",
+    "vision/understanding/vqa",
+    "vision/document/ocr-vqa",
+    "triage",
+    "code",
+    "writing",
+    "analytics/data/statistics"
+  ],
+  "modalities": [
+    "text",
+    "image_in",
+    "audio_in",
+    "video_in",
+    "tool_calling",
+    "structured_json"
+  ],
   "variants": {
     "gemini-3.8-flash*": {
       "openrouter_id": "google/gemini-3.8-flash",
