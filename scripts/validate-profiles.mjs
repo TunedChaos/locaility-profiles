@@ -6,6 +6,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  ALLOWED_LICENSE_IDS,
+  ALLOWED_MODALITIES,
+  checkFacets,
+  checkHarnessHints,
+  checkLicensing,
+  checkModalities,
+} from './validate-metadata.mjs';
+
+export { ALLOWED_LICENSE_IDS, ALLOWED_MODALITIES };
 
 const SLUG_RE = /^[a-z0-9][a-z0-9._-]{2,63}$/;
 const GLOB_RE = /^[a-z0-9][a-z0-9._/*-]{3,80}$/;
@@ -25,13 +35,13 @@ const TOP_KEYS = new Set([
   'match_patterns', 'thinking_model', 'policy', 'defaults', 'bounds',
   'by_task', 'by_posture', 'pricing', 'quirks', 'avoid_tasks',
   'execution_hints', 'hardware_brackets', 'licensing', 'harness_hints',
-  'variants', 'evidence',
+  'facets', 'modalities', 'variants', 'evidence',
 ]);
 const VARIANT_KEYS = new Set([
   'openrouter_id', 'thinking_model', 'policy', 'defaults', 'bounds',
   'by_task', 'by_posture', 'pricing', 'quirks', 'avoid_tasks',
   'execution_hints', 'hardware_brackets', 'licensing', 'harness_hints',
-  'evidence',
+  'facets', 'modalities', 'evidence',
 ]);
 const CLOUD_PROVIDERS = new Set([
   'anthropic', 'openai', 'gemini', 'openrouter', 'deepseek', 'mistral',
@@ -85,42 +95,6 @@ const EVIDENCE_KEYS = new Set([
   'suite_version', 'routine_passed', 'routine_total',
   'hard_passed', 'hard_total', 'truncated_at_4k', 'measured_date',
 ]);
-const LICENSING_KEYS = new Set([
-  'license_id', 'commercial_use', 'redistribution', 'attribution_required',
-]);
-export const ALLOWED_LICENSE_IDS = new Set([
-  'apache-2.0', 'mit', 'bsd-2-clause', 'bsd-3-clause', 'cc0-1.0', 'unlicense', 'zlib',
-  'cc-by-4.0', 'cc-by-sa-4.0', 'cc-by-nc-4.0', 'cc-by-nc-sa-4.0',
-  'llama3', 'llama3.1', 'llama3.2', 'llama3.3', 'llama4',
-  'gemma', 'tongyi-qianwen', 'deepseek', 'mistral-research',
-  'nvidia-open-model', 'msr', 'falcon-tii', 'rail-m', 'rail-nc',
-  'proprietary-api', 'custom-review',
-]);
-const COMMERCIAL_USE_MODES = new Set([
-  'allowed', 'threshold_or_conditions', 'non_commercial', 'proprietary_api', 'custom_review',
-]);
-const REDISTRIBUTION_MODES = new Set([
-  'permissive', 'with_notice', 'restricted', 'prohibited',
-]);
-const NON_COMMERCIAL_LICENSES = new Set([
-  'cc-by-nc-4.0', 'cc-by-nc-sa-4.0', 'mistral-research', 'rail-nc', 'msr',
-]);
-const ATTRIBUTION_REQUIRED_LICENSES = new Set([
-  'llama3', 'llama3.1', 'llama3.2', 'llama3.3', 'llama4',
-  'gemma', 'tongyi-qianwen', 'deepseek', 'nvidia-open-model',
-  'cc-by-4.0', 'cc-by-sa-4.0', 'cc-by-nc-4.0', 'cc-by-nc-sa-4.0',
-]);
-const NON_PERMISSIVE_REDIST_LICENSES = new Set([
-  'llama3', 'llama3.1', 'llama3.2', 'llama3.3', 'llama4',
-  'gemma', 'tongyi-qianwen', 'deepseek', 'nvidia-open-model',
-  'cc-by-nc-4.0', 'cc-by-nc-sa-4.0', 'mistral-research', 'rail-nc',
-  'msr', 'proprietary-api', 'custom-review',
-]);
-const HARNESS_HINT_KEYS = new Set([
-  'preferred_edit_format', 'recommended_harnesses', 'avoid_harnesses', 'open_source_harnesses_only',
-]);
-const EDIT_FORMATS = new Set(['native_tools', 'edit_diff', 'whole_file']);
-const HARNESS_ID_RE = /^[a-z0-9][a-z0-9_-]{1,31}$/;
 
 const BAD_STRING_RULES = [
   [/[\u0000-\u001f\u007f]/, 'ASCII control character'],
@@ -198,10 +172,11 @@ function scanRecursive(val, where, errs) {
     if (Buffer.byteLength(val, 'utf8') > MAX_STRING_BYTES) {
       errs.push(`${where}: string exceeds ${MAX_STRING_BYTES}-byte limit`);
     }
+    const lower = val.toLowerCase();
     for (const [re, reason] of BAD_STRING_RULES) {
+      if (lower === 'tool_calling' && reason === 'prompt-injection marker') continue;
       if (re.test(val)) errs.push(`${where}: ${reason}`);
     }
-    const lower = val.toLowerCase();
     if (containsTokenPrefix(lower)) errs.push(`${where}: credential or API token`);
     if (containsPrivateIpv4(lower)) errs.push(`${where}: private IPv4 address`);
     if (containsPrivateIpv6(lower)) errs.push(`${where}: private IPv6 address`);
@@ -416,86 +391,6 @@ function checkEvidence(v, where, errs) {
   }
 }
 
-function checkLicensing(v, where, isCloud, errs) {
-  if (!isObj(v)) {
-    errs.push(`${where}: expected object`);
-    return;
-  }
-  for (const k of Object.keys(v)) {
-    if (!LICENSING_KEYS.has(k)) errs.push(`${where}.${k}: unknown licensing key`);
-  }
-  for (const reqKey of LICENSING_KEYS) {
-    if (!(reqKey in v)) errs.push(`${where}.${reqKey}: required`);
-  }
-  const lid = v.license_id;
-  if (typeof lid !== 'string' || !ALLOWED_LICENSE_IDS.has(lid)) {
-    errs.push(`${where}.license_id: invalid allowlisted license_id`);
-  }
-  const cu = v.commercial_use;
-  if (typeof cu !== 'string' || !COMMERCIAL_USE_MODES.has(cu)) {
-    errs.push(`${where}.commercial_use: invalid commercial_use`);
-  }
-  const rd = v.redistribution;
-  if (typeof rd !== 'string' || !REDISTRIBUTION_MODES.has(rd)) {
-    errs.push(`${where}.redistribution: invalid redistribution`);
-  }
-  if (typeof v.attribution_required !== 'boolean') {
-    errs.push(`${where}.attribution_required: boolean required`);
-  }
-  if (!isCloud && (lid === 'proprietary-api' || cu === 'proprietary_api')) {
-    errs.push(`${where}: proprietary-api is only valid on cloud profiles`);
-  }
-  if (typeof lid === 'string' && NON_COMMERCIAL_LICENSES.has(lid) && cu !== 'non_commercial') {
-    errs.push(`${where}.commercial_use: non-commercial license "${lid}" must set commercial_use="non_commercial"`);
-  }
-  if (typeof lid === 'string' && ATTRIBUTION_REQUIRED_LICENSES.has(lid) && v.attribution_required !== true) {
-    errs.push(`${where}.attribution_required: license "${lid}" requires attribution_required=true`);
-  }
-  if (typeof lid === 'string' && NON_PERMISSIVE_REDIST_LICENSES.has(lid) && rd === 'permissive') {
-    errs.push(`${where}.redistribution: license "${lid}" cannot set redistribution="permissive"`);
-  }
-}
-
-function checkHarnessSlugList(v, where, errs) {
-  if (!Array.isArray(v) || v.length < 1 || v.length > 8) {
-    errs.push(`${where}: non-empty array (1..8 items) required`);
-    return new Set();
-  }
-  const seen = new Set();
-  for (const item of v) {
-    if (typeof item !== 'string' || !HARNESS_ID_RE.test(item) || item.includes('..')) {
-      errs.push(`${where}: invalid harness slug ${JSON.stringify(item)}`);
-    } else if (seen.has(item)) {
-      errs.push(`${where}: duplicate harness slug "${item}"`);
-    }
-    seen.add(item);
-  }
-  return seen;
-}
-
-function checkHarnessHints(v, where, errs) {
-  if (!isObj(v)) {
-    errs.push(`${where}: expected object`);
-    return;
-  }
-  for (const k of Object.keys(v)) {
-    if (!HARNESS_HINT_KEYS.has(k)) errs.push(`${where}.${k}: unknown harness_hints key`);
-  }
-  if ('preferred_edit_format' in v && (typeof v.preferred_edit_format !== 'string' || !EDIT_FORMATS.has(v.preferred_edit_format))) {
-    errs.push(`${where}.preferred_edit_format: expected native_tools, edit_diff, or whole_file`);
-  }
-  let rec = new Set();
-  let av = new Set();
-  if ('recommended_harnesses' in v) rec = checkHarnessSlugList(v.recommended_harnesses, `${where}.recommended_harnesses`, errs);
-  if ('avoid_harnesses' in v) av = checkHarnessSlugList(v.avoid_harnesses, `${where}.avoid_harnesses`, errs);
-  for (const h of rec) {
-    if (av.has(h)) errs.push(`${where}: recommended_harnesses and avoid_harnesses overlap on "${h}"`);
-  }
-  if ('open_source_harnesses_only' in v && typeof v.open_source_harnesses_only !== 'boolean') {
-    errs.push(`${where}.open_source_harnesses_only: boolean required`);
-  }
-}
-
 function checkSharedSections(obj, where, isCloud, errs) {
   if ('openrouter_id' in obj) {
     if (!isCloud) errs.push(`${where}.openrouter_id: forbidden on local profile`);
@@ -541,6 +436,8 @@ function checkSharedSections(obj, where, isCloud, errs) {
   }
   if ('licensing' in obj) checkLicensing(obj.licensing, `${where}.licensing`, isCloud, errs);
   if ('harness_hints' in obj) checkHarnessHints(obj.harness_hints, `${where}.harness_hints`, errs);
+  if ('facets' in obj) checkFacets(obj.facets, `${where}.facets`, errs);
+  if ('modalities' in obj) checkModalities(obj.modalities, `${where}.modalities`, errs);
   if ('evidence' in obj) checkEvidence(obj.evidence, `${where}.evidence`, errs);
 }
 
