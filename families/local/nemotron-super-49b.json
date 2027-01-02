@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "family": "nemotron-super-49b",
+  "kind": "local",
+  "match_patterns": [
+    "nemotron-super-49b*",
+    "llama-3.3-nemotron-super-49b*",
+    "nvidia-nemotron-super-49b*"
+  ],
+  "thinking_model": true,
+  "policy": "clamp",
+  "defaults": {
+    "max_tokens": 8192,
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "reasoning_effort": "low",
+    "presence_penalty": 0.3,
+    "max_rounds": 2
+  },
+  "bounds": {
+    "max_tokens_min": 4096,
+    "max_tokens_max": 12288,
+    "max_tokens_floor_above": 256,
+    "temperature_min": 0.1
+  },
+  "by_task": {
+    "triage": { "max_tokens": 2048, "reasoning_effort": "minimal", "max_rounds": 1 },
+    "code": { "max_tokens": 8192, "reasoning_effort": "low", "max_rounds": 2 },
+    "review": { "max_tokens": 6144, "reasoning_effort": "low", "max_rounds": 1 },
+    "hard": { "max_tokens": 10240, "reasoning_effort": "low", "max_rounds": 2 }
+  },
+  "by_posture": {
+    "eco": { "max_tokens": 6144, "reasoning_effort": "minimal", "max_rounds": 1 },
+    "balanced": { "max_tokens": 8192, "reasoning_effort": "low", "max_rounds": 2 },
+    "quality": { "max_tokens": 12288, "reasoning_effort": "low", "max_rounds": 2 }
+  },
+  "quirks": [
+    "sharded_multi_node",
+    "slow_dense_retry_churn",
+    "prefer_low_thinking_under_16k"
+  ],
+  "execution_hints": {
+    "architecture": "dense",
+    "active_params_b": 49.0,
+    "total_params_b": 49.0,
+    "recommended_modes": ["sharded", "gpu", "hybrid"],
+    "first_token_timeout_s": 180,
+    "stream_timeout_s": 180,
+    "max_thinking_tokens": 3072
+  },
+  "hardware_brackets": {
+    "gpu-sharded": {
+      "median_tg_tok_s": 16.5,
+      "recommended_max_rounds": 2,
+      "samples": 1
+    }
+  },
+  "licensing": {
+    "license_id": "nvidia-open-model",
+    "commercial_use": "threshold_or_conditions",
+    "redistribution": "with_notice",
+    "attribution_required": true
+  },
+  "harness_hints": {
+    "preferred_edit_format": "edit_diff",
+    "recommended_harnesses": ["cecli", "aider", "opencode"]
+  },
+  "facets": [
+    "code",
+    "code/systems/rust",
+    "code/backend/python",
+    "research/synthesis/literature",
+    "analytics/data/statistics"
+  ],
+  "modalities": [
+    "text",
+    "tool_calling",
+    "structured_json"
+  ],
+  "evidence": {
+    "suite_version": "catalog-v1",
+    "measured_date": "2027-01-02"
+  }
+}

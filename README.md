@@ -2,7 +2,7 @@
 
 Open-source, family-first inference parameter profiles for [LocAIlity](https://github.com/TunedChaos/locaility) and other local-first AI gateways.
 
-Each file under `families/local/` or `families/cloud/` defines safe default inference parameters (`max_tokens`, `temperature`, `top_p`, `reasoning_effort`, `max_rounds`), numeric guardrail bounds, per-task and per-posture overrides, cloud pricing metadata, structured quirk tags, optional hierarchical specialty `facets` and input/output `modalities`, model licensing metadata, and reproducible benchmark evidence for one model family.
+Each file under `families/local/` or `families/cloud/` defines safe default inference parameters (`max_tokens`, `temperature`, `top_p`, `reasoning_effort`, `max_rounds`), numeric guardrail bounds, per-task and per-posture overrides, execution hints (including Mode B `sharded` first-token/streaming waits and thinking token budgets for 49B to 120B+ models), cloud pricing metadata, structured quirk tags, optional hierarchical specialty `facets` and input/output `modalities`, model licensing metadata, and reproducible benchmark evidence for one model family.
 
 ## Design Principles
 

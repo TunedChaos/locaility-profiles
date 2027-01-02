@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "family": "qwen3-sharded",
+  "kind": "local",
+  "match_patterns": [
+    "qwen2.5-72b*",
+    "qwen3-72b*",
+    "qwq-72b*",
+    "qwen3.5-122b*",
+    "qwen3-235b*"
+  ],
+  "thinking_model": true,
+  "policy": "clamp",
+  "defaults": {
+    "max_tokens": 8192,
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "reasoning_effort": "low",
+    "presence_penalty": 0.3,
+    "max_rounds": 2
+  },
+  "bounds": {
+    "max_tokens_min": 4096,
+    "max_tokens_max": 12288,
+    "max_tokens_floor_above": 256,
+    "temperature_min": 0.2
+  },
+  "by_task": {
+    "triage": { "max_tokens": 2048, "reasoning_effort": "minimal", "max_rounds": 1 },
+    "code": { "max_tokens": 8192, "reasoning_effort": "low", "max_rounds": 2 },
+    "review": { "max_tokens": 6144, "reasoning_effort": "low", "max_rounds": 1 },
+    "hard": { "max_tokens": 10240, "reasoning_effort": "low", "max_rounds": 2 }
+  },
+  "by_posture": {
+    "eco": { "max_tokens": 6144, "reasoning_effort": "minimal", "max_rounds": 1 },
+    "balanced": { "max_tokens": 8192, "reasoning_effort": "low", "max_rounds": 2 },
+    "quality": { "max_tokens": 12288, "reasoning_effort": "low", "max_rounds": 2 }
+  },
+  "quirks": [
+    "sharded_multi_node",
+    "prefer_low_thinking_under_16k",
+    "moe_cpu_expert_friendly"
+  ],
+  "execution_hints": {
+    "architecture": "moe",
+    "active_params_b": 22.0,
+    "total_params_b": 235.0,
+    "recommended_modes": ["sharded", "hybrid", "nvme"],
+    "moe_expert_tensor_pattern": ".ffn_.*_exps.",
+    "first_token_timeout_s": 240,
+    "stream_timeout_s": 240,
+    "max_thinking_tokens": 2048
+  },
+  "hardware_brackets": {
+    "gpu-sharded": {
+      "median_tg_tok_s": 18.2,
+      "recommended_max_rounds": 2,
+      "samples": 1
+    }
+  },
+  "licensing": {
+    "license_id": "apache-2.0",
+    "commercial_use": "allowed",
+    "redistribution": "with_notice",
+    "attribution_required": true
+  },
+  "harness_hints": {
+    "preferred_edit_format": "edit_diff",
+    "recommended_harnesses": ["cecli", "aider", "opencode"]
+  },
+  "facets": [
+    "code",
+    "code/systems/rust",
+    "code/web/typescript",
+    "research/synthesis/literature",
+    "writing",
+    "analytics/data/statistics"
+  ],
+  "modalities": [
+    "text",
+    "tool_calling",
+    "structured_json"
+  ],
+  "variants": {
+    "qwen2.5-72b*": {
+      "thinking_model": false,
+      "execution_hints": {
+        "architecture": "dense",
+        "active_params_b": 72.0,
+        "total_params_b": 72.0,
+        "recommended_modes": ["sharded", "gpu", "hybrid"],
+        "first_token_timeout_s": 240,
+        "stream_timeout_s": 180
+      },
+      "licensing": {
+        "license_id": "tongyi-qianwen",
+        "commercial_use": "threshold_or_conditions",
+        "redistribution": "with_notice",
+        "attribution_required": true
+      }
+    },
+    "qwen3-72b*": {
+      "execution_hints": {
+        "architecture": "dense",
+        "active_params_b": 72.0,
+        "total_params_b": 72.0,
+        "recommended_modes": ["sharded", "gpu", "hybrid"],
+        "first_token_timeout_s": 240,
+        "stream_timeout_s": 180,
+        "max_thinking_tokens": 2048
+      }
+    },
+    "qwq-72b*": {
+      "defaults": {
+        "max_tokens": 8192,
+        "temperature": 0.2,
+        "reasoning_effort": "low",
+        "presence_penalty": 0.3,
+        "max_rounds": 1
+      },
+      "execution_hints": {
+        "architecture": "dense",
+        "active_params_b": 72.0,
+        "total_params_b": 72.0,
+        "recommended_modes": ["sharded", "gpu", "hybrid"],
+        "first_token_timeout_s": 240,
+        "stream_timeout_s": 240,
+        "max_thinking_tokens": 2048
+      }
+    },
+    "qwen3.5-122b*": {
+      "execution_hints": {
+        "architecture": "moe",
+        "active_params_b": 12.0,
+        "total_params_b": 122.0,
+        "recommended_modes": ["sharded", "hybrid", "nvme"],
+        "moe_expert_tensor_pattern": ".ffn_.*_exps.",
+        "first_token_timeout_s": 240,
+        "stream_timeout_s": 210,
+        "max_thinking_tokens": 2048
+      }
+    }
+  },
+  "evidence": {
+    "suite_version": "catalog-v1",
+    "measured_date": "2027-01-02"
+  }
+}

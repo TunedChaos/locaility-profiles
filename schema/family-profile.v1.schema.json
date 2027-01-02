@@ -119,7 +119,8 @@
           "moe_cpu_expert_friendly",
           "cpu_simd_friendly",
           "ternary_1bit_cpu",
-          "nvme_layer_streamable"
+          "nvme_layer_streamable",
+          "sharded_multi_node"
         ]
       }
     },
@@ -156,6 +157,7 @@
         "gpu-12g": { "$ref": "#/$defs/hardwareBracket" },
         "gpu-8g": { "$ref": "#/$defs/hardwareBracket" },
         "gpu-ram-hybrid": { "$ref": "#/$defs/hardwareBracket" },
+        "gpu-sharded": { "$ref": "#/$defs/hardwareBracket" },
         "unified-64g+": { "$ref": "#/$defs/hardwareBracket" },
         "unified-32g": { "$ref": "#/$defs/hardwareBracket" },
         "unified-16g": { "$ref": "#/$defs/hardwareBracket" },
@@ -241,13 +243,16 @@
         "recommended_modes": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 4,
+          "maxItems": 5,
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "enum": ["gpu", "hybrid", "cpu", "nvme"]
+            "enum": ["gpu", "hybrid", "cpu", "nvme", "sharded"]
           }
         },
+        "first_token_timeout_s": { "type": "number", "minimum": 5.0, "maximum": 1800.0 },
+        "stream_timeout_s": { "type": "number", "minimum": 5.0, "maximum": 1800.0 },
+        "max_thinking_tokens": { "type": "integer", "minimum": 64, "maximum": 65536 },
         "moe_expert_tensor_pattern": {
           "type": "string",
           "pattern": "^[A-Za-z0-9._*+^()\\\\\\[\\]-]{3,64}$"

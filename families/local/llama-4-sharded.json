@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "family": "llama-4-sharded",
+  "kind": "local",
+  "match_patterns": [
+    "llama-4-scout*",
+    "llama-4-maverick*",
+    "meta-llama-4-*"
+  ],
+  "thinking_model": false,
+  "policy": "clamp",
+  "defaults": {
+    "max_tokens": 6144,
+    "temperature": 0.15,
+    "top_p": 0.95,
+    "max_rounds": 2
+  },
+  "bounds": {
+    "max_tokens_max": 12288
+  },
+  "by_task": {
+    "triage": { "max_tokens": 1536, "temperature": 0.0, "max_rounds": 1 },
+    "code": { "max_tokens": 6144, "temperature": 0.1, "max_rounds": 2 },
+    "review": { "max_tokens": 4096, "temperature": 0.1, "max_rounds": 1 },
+    "hard": { "max_tokens": 8192, "temperature": 0.15, "max_rounds": 2 }
+  },
+  "by_posture": {
+    "eco": { "max_tokens": 4096, "max_rounds": 1 },
+    "balanced": { "max_tokens": 6144, "max_rounds": 2 },
+    "quality": { "max_tokens": 8192, "max_rounds": 2 }
+  },
+  "quirks": [
+    "sharded_multi_node",
+    "moe_cpu_expert_friendly"
+  ],
+  "execution_hints": {
+    "architecture": "moe",
+    "active_params_b": 17.0,
+    "total_params_b": 109.0,
+    "recommended_modes": ["sharded", "hybrid", "nvme"],
+    "moe_expert_tensor_pattern": ".ffn_.*_exps.",
+    "first_token_timeout_s": 240,
+    "stream_timeout_s": 180
+  },
+  "hardware_brackets": {
+    "gpu-sharded": {
+      "median_tg_tok_s": 22.0,
+      "recommended_max_rounds": 2,
+      "samples": 1
+    }
+  },
+  "licensing": {
+    "license_id": "llama4",
+    "commercial_use": "threshold_or_conditions",
+    "redistribution": "with_notice",
+    "attribution_required": true
+  },
+  "harness_hints": {
+    "preferred_edit_format": "edit_diff",
+    "recommended_harnesses": ["cecli", "aider", "opencode"]
+  },
+  "facets": [
+    "code",
+    "vision/understanding/vqa",
+    "research/synthesis/literature",
+    "writing"
+  ],
+  "modalities": [
+    "text",
+    "image_in",
+    "tool_calling",
+    "structured_json"
+  ],
+  "variants": {
+    "llama-4-maverick*": {
+      "defaults": {
+        "max_tokens": 6144,
+        "temperature": 0.15,
+        "top_p": 0.95,
+        "max_rounds": 1
+      },
+      "execution_hints": {
+        "architecture": "moe",
+        "active_params_b": 17.0,
+        "total_params_b": 400.0,
+        "recommended_modes": ["sharded", "nvme"],
+        "moe_expert_tensor_pattern": ".ffn_.*_exps.",
+        "first_token_timeout_s": 300,
+        "stream_timeout_s": 240
+      }
+    }
+  },
+  "evidence": {
+    "suite_version": "catalog-v1",
+    "measured_date": "2027-01-02"
+  }
+}
