@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "family": "mistral-large",
+  "kind": "local",
+  "match_patterns": [
+    "mistral-large*",
+    "mistral-large-123b*",
+    "mistral-large-2411*"
+  ],
+  "thinking_model": false,
+  "policy": "clamp",
+  "defaults": {
+    "max_tokens": 6144,
+    "temperature": 0.15,
+    "top_p": 0.95,
+    "max_rounds": 1
+  },
+  "bounds": {
+    "max_tokens_max": 12288
+  },
+  "by_task": {
+    "triage": { "max_tokens": 1536, "temperature": 0.0, "max_rounds": 1 },
+    "code": { "max_tokens": 6144, "temperature": 0.1, "max_rounds": 1 },
+    "review": { "max_tokens": 4096, "temperature": 0.1, "max_rounds": 1 },
+    "hard": { "max_tokens": 8192, "temperature": 0.15, "max_rounds": 2 }
+  },
+  "by_posture": {
+    "eco": { "max_tokens": 4096, "max_rounds": 1 },
+    "balanced": { "max_tokens": 6144, "max_rounds": 1 },
+    "quality": { "max_tokens": 8192, "max_rounds": 2 }
+  },
+  "quirks": [
+    "sharded_multi_node",
+    "slow_dense_retry_churn"
+  ],
+  "execution_hints": {
+    "architecture": "dense",
+    "active_params_b": 123.0,
+    "total_params_b": 123.0,
+    "recommended_modes": ["sharded", "hybrid", "nvme"],
+    "first_token_timeout_s": 300,
+    "stream_timeout_s": 240
+  },
+  "hardware_brackets": {
+    "gpu-sharded": {
+      "median_tg_tok_s": 7.4,
+      "recommended_max_rounds": 1,
+      "samples": 1
+    }
+  },
+  "licensing": {
+    "license_id": "mistral-research",
+    "commercial_use": "non_commercial",
+    "redistribution": "restricted",
+    "attribution_required": true
+  },
+  "harness_hints": {
+    "preferred_edit_format": "edit_diff",
+    "recommended_harnesses": ["cecli", "aider", "opencode"]
+  },
+  "facets": [
+    "code",
+    "writing",
+    "research/synthesis/literature"
+  ],
+  "modalities": [
+    "text",
+    "tool_calling",
+    "structured_json"
+  ],
+  "evidence": {
+    "suite_version": "catalog-v1",
+    "measured_date": "2027-01-02"
+  }
+}

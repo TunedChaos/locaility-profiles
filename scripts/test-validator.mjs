@@ -449,4 +449,66 @@ assertRejected('duplicate modality token', (o) => {
   o.modalities = ['text', 'text'];
 }, 'duplicate');
 
+// 5. Large Mode B sharded model profiles (49B to 120B+) and execution_hints timeout/thinking limits
+for (const pat of [
+  'nemotron-super-49b*',
+  'llama-3.3-70b*',
+  'llama-3.1-405b*',
+  'qwen3-235b*',
+  'qwen3.5-122b*',
+  'mistral-large-123b*',
+  'llama-4-scout*',
+  'gpt-oss-120b*',
+  'deepseek-r1-70b*',
+  'deepseek-r1-671b*',
+]) {
+  const entry = b1.bundle.profiles[pat];
+  assert.ok(entry, `Missing large sharded pattern "${pat}" in compiled bundle`);
+  assert.ok(entry.defaults.max_rounds <= 2, `${pat} defaults.max_rounds must be <= 2`);
+  assert.ok(
+    (entry.by_posture?.quality?.max_rounds ?? entry.defaults.max_rounds) <= 2,
+    `${pat} quality max_rounds must be <= 2`,
+  );
+  assert.ok(
+    entry.execution_hints?.recommended_modes?.includes('sharded'),
+    `${pat} must include 'sharded' in recommended_modes`,
+  );
+  assert.ok(
+    entry.execution_hints?.first_token_timeout_s >= 180,
+    `${pat} must configure extended first_token_timeout_s >= 180`,
+  );
+  assert.ok(
+    entry.execution_hints?.stream_timeout_s >= 180,
+    `${pat} must configure extended stream_timeout_s >= 180`,
+  );
+  assert.equal(
+    entry.harness_hints?.preferred_edit_format,
+    'edit_diff',
+    `${pat} must prefer edit_diff harnesses`,
+  );
+  if (entry.thinking_model) {
+    assert.equal(entry.defaults.reasoning_effort, 'low', `${pat} thinking sharded profile must default to reasoning_effort=low`);
+    assert.ok(
+      entry.execution_hints?.max_thinking_tokens <= 4096,
+      `${pat} thinking sharded profile must bound max_thinking_tokens <= 4096`,
+    );
+  }
+}
+// Smaller models keep their current settings untouched.
+assert.equal(b1.bundle.profiles['qwen4*']?.defaults?.max_rounds, 4);
+assert.equal(b1.bundle.profiles['qwen3-coder*']?.defaults?.max_rounds, 4);
+assert.equal(b1.bundle.profiles['llama-3*']?.defaults?.max_rounds, 4);
+assert.equal(b1.bundle.profiles['deepseek-r1*']?.defaults?.max_rounds, 3);
+console.log('PASS accept: all 49B-120B+ sharded profiles validated and smaller models unchanged');
+
+assertRejected('first_token_timeout_s < 5', (o) => {
+  o.execution_hints = { first_token_timeout_s: 2 };
+}, 'first_token_timeout_s');
+assertRejected('stream_timeout_s > 1800', (o) => {
+  o.execution_hints = { stream_timeout_s: 2400 };
+}, 'stream_timeout_s');
+assertRejected('max_thinking_tokens < 64', (o) => {
+  o.execution_hints = { max_thinking_tokens: 16 };
+}, 'max_thinking_tokens');
+
 console.log('\nAll security and schema validator tests passed.');

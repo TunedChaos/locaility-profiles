@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "family": "gpt-oss-120b",
+  "kind": "local",
+  "match_patterns": [
+    "gpt-oss-120b*"
+  ],
+  "thinking_model": true,
+  "policy": "clamp",
+  "defaults": {
+    "max_tokens": 8192,
+    "temperature": 0.2,
+    "top_p": 0.95,
+    "reasoning_effort": "low",
+    "presence_penalty": 0.2,
+    "max_rounds": 2
+  },
+  "bounds": {
+    "max_tokens_min": 4096,
+    "max_tokens_max": 12288,
+    "max_tokens_floor_above": 256,
+    "temperature_min": 0.1
+  },
+  "by_task": {
+    "triage": { "max_tokens": 2048, "reasoning_effort": "minimal", "max_rounds": 1 },
+    "code": { "max_tokens": 8192, "reasoning_effort": "low", "max_rounds": 2 },
+    "review": { "max_tokens": 6144, "reasoning_effort": "low", "max_rounds": 1 },
+    "hard": { "max_tokens": 10240, "reasoning_effort": "low", "max_rounds": 2 }
+  },
+  "by_posture": {
+    "eco": { "max_tokens": 6144, "reasoning_effort": "minimal", "max_rounds": 1 },
+    "balanced": { "max_tokens": 8192, "reasoning_effort": "low", "max_rounds": 2 },
+    "quality": { "max_tokens": 12288, "reasoning_effort": "low", "max_rounds": 2 }
+  },
+  "quirks": [
+    "sharded_multi_node",
+    "prefer_low_thinking_under_16k",
+    "moe_cpu_expert_friendly"
+  ],
+  "execution_hints": {
+    "architecture": "moe",
+    "active_params_b": 5.1,
+    "total_params_b": 117.0,
+    "recommended_modes": ["sharded", "hybrid", "gpu"],
+    "moe_expert_tensor_pattern": ".ffn_.*_exps.",
+    "first_token_timeout_s": 240,
+    "stream_timeout_s": 180,
+    "max_thinking_tokens": 2048
+  },
+  "hardware_brackets": {
+    "gpu-sharded": {
+      "median_tg_tok_s": 28.5,
+      "recommended_max_rounds": 2,
+      "samples": 1
+    }
+  },
+  "licensing": {
+    "license_id": "apache-2.0",
+    "commercial_use": "allowed",
+    "redistribution": "with_notice",
+    "attribution_required": true
+  },
+  "harness_hints": {
+    "preferred_edit_format": "edit_diff",
+    "recommended_harnesses": ["cecli", "aider", "opencode"]
+  },
+  "facets": [
+    "code",
+    "code/systems/rust",
+    "code/web/typescript",
+    "research/synthesis/literature",
+    "analytics/data/statistics"
+  ],
+  "modalities": [
+    "text",
+    "tool_calling",
+    "structured_json"
+  ],
+  "evidence": {
+    "suite_version": "catalog-v1",
+    "measured_date": "2027-01-02"
+  }
+}

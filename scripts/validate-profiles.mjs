@@ -55,7 +55,7 @@ const TASKS = new Set([
 const POSTURES = new Set(['eco', 'balanced', 'quality']);
 const BRACKETS = new Set([
   'gpu-48g+', 'gpu-24g', 'gpu-16g', 'gpu-12g', 'gpu-8g',
-  'gpu-ram-hybrid',
+  'gpu-ram-hybrid', 'gpu-sharded',
   'unified-64g+', 'unified-32g', 'unified-16g', 'cpu-only',
   'nvme-offload',
 ]);
@@ -66,14 +66,15 @@ export const ALLOWED_QUIRKS = new Set([
   'high_reasoning_token_ratio', 'strict_line_length_drift',
   'json_schema_drift', 'high_cost_flagship',
   'moe_cpu_expert_friendly', 'cpu_simd_friendly',
-  'ternary_1bit_cpu', 'nvme_layer_streamable',
+  'ternary_1bit_cpu', 'nvme_layer_streamable', 'sharded_multi_node',
 ]);
 const EXEC_HINT_KEYS = new Set([
   'architecture', 'active_params_b', 'total_params_b',
   'recommended_modes', 'moe_expert_tensor_pattern', 'preferred_cpu_quants',
+  'first_token_timeout_s', 'stream_timeout_s', 'max_thinking_tokens',
 ]);
 const EXEC_ARCHS = new Set(['dense', 'moe', 'ternary']);
-const EXEC_MODES = new Set(['gpu', 'hybrid', 'cpu', 'nvme']);
+const EXEC_MODES = new Set(['gpu', 'hybrid', 'cpu', 'nvme', 'sharded']);
 const MOE_PATTERN_RE = /^[A-Za-z0-9._*+^()\\[\]-]{3,64}$/;
 const QUANT_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/;
 export const ALLOWED_AVOID_TASKS = new Set([
@@ -307,10 +308,19 @@ function checkExecutionHints(v, where, errs) {
   }
   if ('recommended_modes' in v) {
     if (!Array.isArray(v.recommended_modes) || v.recommended_modes.length === 0) {
-      errs.push(`${where}.recommended_modes: non-empty array (1..4 items) required`);
+      errs.push(`${where}.recommended_modes: non-empty array (1..5 items) required`);
     } else {
-      checkStringArrayEnum(v.recommended_modes, `${where}.recommended_modes`, EXEC_MODES, 4, errs);
+      checkStringArrayEnum(v.recommended_modes, `${where}.recommended_modes`, EXEC_MODES, 5, errs);
     }
+  }
+  if ('first_token_timeout_s' in v && !isNum(v.first_token_timeout_s, 5, 1800)) {
+    errs.push(`${where}.first_token_timeout_s: number 5..1800 required`);
+  }
+  if ('stream_timeout_s' in v && !isNum(v.stream_timeout_s, 5, 1800)) {
+    errs.push(`${where}.stream_timeout_s: number 5..1800 required`);
+  }
+  if ('max_thinking_tokens' in v && !isInt(v.max_thinking_tokens, 64, 65536)) {
+    errs.push(`${where}.max_thinking_tokens: int 64..65536 required`);
   }
   if ('moe_expert_tensor_pattern' in v) {
     const p = v.moe_expert_tensor_pattern;
